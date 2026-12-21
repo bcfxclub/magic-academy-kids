@@ -1,8 +1,20 @@
 package com.bcfxclub.magicacademy;
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.pm.PackageManager;
+import android.media.MediaRecorder;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import android.util.Base64;
+import android.util.Log;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -16,6 +28,7 @@ import android.widget.Toast;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -26,9 +39,14 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends Activity {
-    private static final int BUNDLED_VERSION = 3;
+    private static final String TAG = "MagicAcademy";
+    private static final int BUNDLED_VERSION = 4;
+    private static final int REQ_WEB_AUDIO = 1001;
+    private static final int REQ_NATIVE_RECORD = 1002;
+    private static final int MAX_RECORD_MS = 60000;
     private static final String ORIGIN = "https://magic.local/";
     private static final String[] VERSION_URLS = {
         "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json",
@@ -40,19 +58,37 @@ public class MainActivity extends Activity {
     };
     private WebView webView;
     private boolean updateDialogShowing = false;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    // TTS state; guarded by ttsLock (bridge methods run on a binder thread).
+    private final Object ttsLock = new Object();
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private boolean ttsFailed = false;
+    private String pendingSpeech = null;
+    // Microphone / recording state; only touched on the UI thread.
+    private PermissionRequest pendingWebPermission = null;
+    private boolean pendingNativeRecording = false;
+    private MediaRecorder recorder = null;
+    private File recordingFile = null;
+    private boolean recording = false;
+    private final Runnable autoStopRunnable = () -> stopRecordingInternal();
 
     private File webDir() { File d = new File(getFilesDir(), "web"); if (!d.exists()) d.mkdirs(); return d; }
     private File downloadedIndex() { return new File(webDir(), "index.html"); }
-    private int currentVersion() {
+    // Version of the downloaded page, or -1 if there is no usable download.
+    private int downloadedVersion() {
         try {
+            File dl = downloadedIndex();
             File f = new File(webDir(), "version.txt");
-            if (f.exists() && downloadedIndex().exists()) {
-                BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8));
-                int v = Integer.parseInt(r.readLine().trim()); r.close();
-                return Math.max(v, BUNDLED_VERSION);
-            }
-        } catch (Exception ignored) {}
-        return BUNDLED_VERSION;
+            if (!f.exists() || !dl.exists() || dl.length() <= 100000) return -1;
+            BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8));
+            String line = r.readLine(); r.close();
+            if (line == null) return -1;
+            return Integer.parseInt(line.trim());
+        } catch (Exception ignored) { return -1; }
+    }
+    private int currentVersion() {
+        return Math.max(BUNDLED_VERSION, downloadedVersion());
     }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -69,7 +105,16 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
-        webView.setWebChromeClient(new WebChromeClient());
+        initTts();
+        webView.addJavascriptInterface(new MagicNativeBridge(), "MagicNative");
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                handleWebPermissionRequest(request);
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingWebPermission == request) pendingWebPermission = null;
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
@@ -79,7 +124,11 @@ public class MainActivity extends Activity {
                         try {
                             InputStream in;
                             File dl = downloadedIndex();
-                            if (dl.exists() && dl.length() > 100000) in = new FileInputStream(dl);
+                            // Only a download newer than the bundled page may
+                            // shadow it; an old download (e.g. v3) must not
+                            // hide a newer bundled page (e.g. v4 in a new APK).
+                            if (dl.exists() && dl.length() > 100000
+                                    && downloadedVersion() > BUNDLED_VERSION) in = new FileInputStream(dl);
                             else in = getAssets().open("index.html");
                             return new WebResourceResponse("text/html", "utf-8", in);
                         } catch (Exception e) {
@@ -249,6 +298,282 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    // ---- Native bridge exposed to the page as window.MagicNative ----
+    // Methods run on a binder thread: TTS calls are thread-safe and guarded
+    // by ttsLock; recording work is marshalled to the UI thread.
+    private class MagicNativeBridge {
+        @JavascriptInterface public void speak(String text) { speakNative(text); }
+        @JavascriptInterface public void stopSpeaking() { stopSpeakingNative(); }
+        @JavascriptInterface public void startRecording() {
+            runOnUiThread(() -> startRecordingInternal());
+        }
+        @JavascriptInterface public void stopRecording() {
+            runOnUiThread(() -> stopRecordingInternal());
+        }
+    }
+
+    // ---- Chinese TTS (little-girl voice for the sprite) ----
+    private void initTts() {
+        try {
+            tts = new TextToSpeech(this, status -> {
+                synchronized (ttsLock) {
+                    if (status != TextToSpeech.SUCCESS || tts == null) {
+                        ttsFailed = true; pendingSpeech = null;
+                        Log.w(TAG, "TTS init failed, status=" + status);
+                        return;
+                    }
+                    int lang = tts.setLanguage(Locale.SIMPLIFIED_CHINESE);
+                    if (lang == TextToSpeech.LANG_MISSING_DATA
+                            || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        ttsFailed = true; pendingSpeech = null;
+                        Log.w(TAG, "TTS Chinese voice unavailable, lang=" + lang);
+                        return;
+                    }
+                    boolean female = selectChineseFemaleVoiceLocked();
+                    tts.setPitch(female ? 1.2f : 1.3f);
+                    tts.setSpeechRate(0.95f);
+                    ttsReady = true;
+                    String pending = pendingSpeech; pendingSpeech = null;
+                    if (pending != null && !speakLocked(pending)) {
+                        // That JS call already returned, so it cannot fall
+                        // back for this line; latch the failure so later
+                        // calls throw and the page uses pre-recorded audio.
+                        // Do not throw here: this is the init callback.
+                        ttsFailed = true;
+                        Log.w(TAG, "TTS pending speech failed");
+                    }
+                }
+            });
+        } catch (Exception e) {
+            synchronized (ttsLock) { ttsFailed = true; pendingSpeech = null; }
+            Log.w(TAG, "TTS create failed", e);
+        }
+    }
+
+    // Caller must hold ttsLock and tts must be non-null.
+    private boolean selectChineseFemaleVoiceLocked() {
+        String[] femaleHints = {
+            "female", "woman", "girl", "xiaoyan", "xiaomei", "xiaoxiao",
+            "xiaoyu", "tingting", "meijia", "yating", "huihui", "yaoyao",
+            "lili", "nana"
+        };
+        try {
+            Set<Voice> voices = tts.getVoices();
+            if (voices == null) return false;
+            for (Voice voice : voices) {
+                if (voice == null || voice.getLocale() == null) continue;
+                if (voice.isNetworkConnectionRequired()) continue; // must work offline
+                if (!"zh".equalsIgnoreCase(voice.getLocale().getLanguage())) continue;
+                String name = voice.getName() != null
+                    ? voice.getName().toLowerCase(Locale.ROOT) : "";
+                for (String hint : femaleHints) {
+                    if (name.contains(hint)) {
+                        if (tts.setVoice(voice) == TextToSpeech.SUCCESS) return true;
+                        break;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "TTS voice selection failed", e);
+        }
+        return false;
+    }
+
+    // Caller must hold ttsLock. Returns true only if the engine accepted
+    // the utterance (TextToSpeech.SUCCESS and no exception).
+    private boolean speakLocked(String text) {
+        if (tts == null) return false;
+        try {
+            return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null,
+                "magic-native-speak") == TextToSpeech.SUCCESS;
+        } catch (Exception e) {
+            Log.w(TAG, "TTS speak failed", e);
+            return false;
+        }
+    }
+
+    private void speakNative(String text) {
+        if (text == null) return;
+        String clean = text.trim();
+        if (clean.isEmpty()) return;
+        if (clean.length() > 500) clean = clean.substring(0, 500);
+        synchronized (ttsLock) {
+            // Definite failure (init failed, no Chinese voice, or onDestroy
+            // already shut TTS down): throw so the page catches it and falls
+            // back to pre-recorded audio instead of staying silent. While
+            // TTS is still initializing, cache the latest line and replay
+            // it once ready (see initTts) -- do not throw then.
+            if (ttsFailed) throw new RuntimeException("TTS unavailable");
+            if (!ttsReady || tts == null) { pendingSpeech = clean; return; }
+            if (!speakLocked(clean)) {
+                // Engine died after becoming ready: latch the failure and
+                // throw so this very line falls back to pre-recorded audio
+                // in JS, and later calls take the ttsFailed branch above.
+                ttsFailed = true;
+                throw new RuntimeException("TTS unavailable");
+            }
+        }
+    }
+
+    private void stopSpeakingNative() {
+        synchronized (ttsLock) {
+            pendingSpeech = null;
+            if (tts != null && ttsReady) {
+                try { tts.stop(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    // ---- Microphone permission for getUserMedia ----
+    private boolean hasRecordPermission() {
+        return checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+            == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void handleWebPermissionRequest(PermissionRequest request) {
+        boolean wantsAudio = false;
+        for (String resource : request.getResources()) {
+            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) wantsAudio = true;
+        }
+        if (!wantsAudio) { request.deny(); return; }
+        if (hasRecordPermission()) {
+            request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+            return;
+        }
+        if (pendingWebPermission != null) pendingWebPermission.deny();
+        pendingWebPermission = request;
+        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_WEB_AUDIO);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode,
+            String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        boolean granted = grantResults.length > 0
+            && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        if (requestCode == REQ_WEB_AUDIO) {
+            PermissionRequest pending = pendingWebPermission;
+            pendingWebPermission = null;
+            if (pending != null) {
+                if (granted) pending.grant(
+                    new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                else pending.deny();
+            }
+        } else if (requestCode == REQ_NATIVE_RECORD) {
+            boolean pending = pendingNativeRecording;
+            pendingNativeRecording = false;
+            if (pending) {
+                if (granted) startRecordingInternal();
+                else notifyRecordingError("没有麦克风权限，无法录音，请允许使用麦克风");
+            }
+        }
+    }
+
+    // ---- Native recording bridge (fallback if getUserMedia fails) ----
+    // All recorder state is only touched on the UI thread.
+    private void startRecordingInternal() {
+        if (recording) { Log.w(TAG, "startRecording ignored: already recording"); return; }
+        if (!hasRecordPermission()) {
+            if (!pendingNativeRecording) {
+                pendingNativeRecording = true;
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},
+                    REQ_NATIVE_RECORD);
+            }
+            return;
+        }
+        File file = new File(getCacheDir(),
+            "magic-recording-" + System.currentTimeMillis() + ".m4a");
+        MediaRecorder rec = null;
+        try {
+            rec = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(this) : new MediaRecorder();
+            rec.setAudioSource(MediaRecorder.AudioSource.MIC);
+            rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            rec.setAudioEncodingBitRate(64000);
+            rec.setAudioSamplingRate(44100);
+            rec.setMaxDuration(MAX_RECORD_MS);
+            rec.setOutputFile(file.getAbsolutePath());
+            rec.setOnInfoListener((mr, what, extra) -> {
+                if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) {
+                    runOnUiThread(() -> stopRecordingInternal());
+                }
+            });
+            rec.prepare();
+            rec.start();
+            recorder = rec;
+            recordingFile = file;
+            recording = true;
+            mainHandler.removeCallbacks(autoStopRunnable);
+            mainHandler.postDelayed(autoStopRunnable, MAX_RECORD_MS);
+        } catch (Exception e) {
+            Log.w(TAG, "startRecording failed", e);
+            if (rec != null) { try { rec.release(); } catch (Exception ignored) {} }
+            if (file.exists()) file.delete();
+            recorder = null; recordingFile = null; recording = false;
+            notifyRecordingError("录音启动失败，请再试一次");
+        }
+    }
+
+    private void stopRecordingInternal() {
+        // Stop pressed while the permission dialog was up: cancel the
+        // pending start so granting later does not begin recording.
+        if (pendingNativeRecording && !recording) { pendingNativeRecording = false; return; }
+        if (!recording || recorder == null) { recording = false; return; }
+        mainHandler.removeCallbacks(autoStopRunnable);
+        MediaRecorder rec = recorder;
+        File file = recordingFile;
+        recorder = null; recordingFile = null; recording = false;
+        boolean ok = true;
+        try { rec.stop(); } catch (RuntimeException e) {
+            ok = false; Log.w(TAG, "stopRecording: no valid data", e);
+        }
+        try { rec.release(); } catch (Exception ignored) {}
+        if (!ok || file == null || !file.exists() || file.length() == 0) {
+            if (file != null && file.exists()) file.delete();
+            notifyRecordingError("录音太短啦，请再说一次");
+            return;
+        }
+        final File doneFile = file;
+        new Thread(() -> {
+            try {
+                byte[] bytes = readAllBytes(doneFile);
+                if (bytes.length == 0) throw new Exception("empty recording");
+                String dataUrl = "data:audio/mp4;base64,"
+                    + Base64.encodeToString(bytes, Base64.NO_WRAP);
+                String js = "window.onMagicNativeRecording&&window.onMagicNativeRecording("
+                    + JSONObject.quote(dataUrl) + ");";
+                runOnUiThread(() -> {
+                    if (webView != null && !isFinishing()) {
+                        webView.evaluateJavascript(js, null);
+                    }
+                });
+            } catch (Exception e) {
+                Log.w(TAG, "recording read/encode failed", e);
+                notifyRecordingError("录音读取失败，请再试一次");
+            } finally {
+                if (doneFile.exists()) doneFile.delete();
+            }
+        }).start();
+    }
+
+    private byte[] readAllBytes(File file) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (FileInputStream in = new FileInputStream(file)) {
+            byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        }
+        return out.toByteArray();
+    }
+
+    private void notifyRecordingError(String message) {
+        String js = "window.onMagicNativeRecordingError&&window.onMagicNativeRecordingError("
+            + JSONObject.quote(message) + ");";
+        runOnUiThread(() -> {
+            if (webView != null && !isFinishing()) {
+                webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
     @Override public void onBackPressed() {
         if (webView != null && webView.canGoBack()) { webView.goBack(); return; }
         new AlertDialog.Builder(this)
@@ -259,5 +584,34 @@ public class MainActivity extends Activity {
             .setCancelable(true)
             .show();
     }
-    @Override protected void onDestroy() { if (webView != null) { webView.destroy(); webView = null; } super.onDestroy(); }
+    @Override protected void onDestroy() {
+        mainHandler.removeCallbacks(autoStopRunnable);
+        pendingNativeRecording = false;
+        if (recorder != null) {
+            try { recorder.stop(); } catch (Exception ignored) {}
+            try { recorder.release(); } catch (Exception ignored) {}
+            recorder = null;
+        }
+        recording = false;
+        if (recordingFile != null) {
+            if (recordingFile.exists()) recordingFile.delete();
+            recordingFile = null;
+        }
+        synchronized (ttsLock) {
+            pendingSpeech = null;
+            ttsReady = false;
+            ttsFailed = true;
+            if (tts != null) {
+                try { tts.stop(); } catch (Exception ignored) {}
+                try { tts.shutdown(); } catch (Exception ignored) {}
+                tts = null;
+            }
+        }
+        if (webView != null) {
+            webView.removeJavascriptInterface("MagicNative");
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
 }
