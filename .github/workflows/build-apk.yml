@@ -17,7 +17,21 @@ jobs:
           curl -sL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
           unzip -q /tmp/gradle.zip -d /tmp
           echo "/tmp/gradle-8.7/bin" >> $GITHUB_PATH
+      - name: Decode fixed signing keystore
+        env:
+          MAGIC_KEYSTORE_B64: ${{ secrets.MAGIC_KEYSTORE_B64 }}
+          MAGIC_KEYSTORE_PASSWORD: ${{ secrets.MAGIC_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$MAGIC_KEYSTORE_B64" ] || [ -z "$MAGIC_KEYSTORE_PASSWORD" ]; then
+            echo "::error::signing secrets MAGIC_KEYSTORE_B64 / MAGIC_KEYSTORE_PASSWORD missing"
+            exit 1
+          fi
+          printf '%s' "$MAGIC_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/magic-academy-release.p12"
+          chmod 600 "$RUNNER_TEMP/magic-academy-release.p12"
+          echo "MAGIC_KEYSTORE_FILE=$RUNNER_TEMP/magic-academy-release.p12" >> "$GITHUB_ENV"
       - name: Build debug APK
+        env:
+          MAGIC_KEYSTORE_PASSWORD: ${{ secrets.MAGIC_KEYSTORE_PASSWORD }}
         run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:

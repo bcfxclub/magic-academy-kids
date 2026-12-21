@@ -1,4 +1,13 @@
 plugins { id 'com.android.application' }
+
+// Fixed signing key (CI): when MAGIC_KEYSTORE_FILE / MAGIC_KEYSTORE_PASSWORD
+// are set (GitHub Actions secrets), debug and release builds are signed with
+// the same dedicated keystore so new APKs can overlay-install over old ones.
+// Locally without those env vars, fall back to the default debug keystore.
+def magicKeystoreFile = System.getenv('MAGIC_KEYSTORE_FILE')
+def magicKeystorePassword = System.getenv('MAGIC_KEYSTORE_PASSWORD')
+def hasMagicSigning = magicKeystoreFile && magicKeystorePassword && file(magicKeystoreFile).exists()
+
 android {
     namespace 'com.bcfxclub.magicacademy'
     compileSdk 34
@@ -9,6 +18,36 @@ android {
         versionCode 5
         versionName '1.4'
     }
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        if (hasMagicSigning) {
+            debug {
+                storeFile file(magicKeystoreFile)
+                storePassword magicKeystorePassword
+                keyAlias 'magic-academy'
+                keyPassword magicKeystorePassword
+                storeType 'PKCS12'
+            }
+            release {
+                storeFile file(magicKeystoreFile)
+                storePassword magicKeystorePassword
+                keyAlias 'magic-academy'
+                keyPassword magicKeystorePassword
+                storeType 'PKCS12'
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (hasMagicSigning) {
+                signingConfig signingConfigs.debug
+            }
+        }
+        release {
+            minifyEnabled false
+            if (hasMagicSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
