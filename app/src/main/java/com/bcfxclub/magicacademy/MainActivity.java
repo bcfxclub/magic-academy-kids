@@ -43,7 +43,7 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MagicAcademy";
-    private static final int BUNDLED_VERSION = 4;
+    private static final int BUNDLED_VERSION = 5;
     private static final int REQ_WEB_AUDIO = 1001;
     private static final int REQ_NATIVE_RECORD = 1002;
     private static final int MAX_RECORD_MS = 60000;
@@ -72,6 +72,31 @@ public class MainActivity extends Activity {
     private File recordingFile = null;
     private boolean recording = false;
     private final Runnable autoStopRunnable = () -> stopRecordingInternal();
+    // Optional recording-level callback for the page (silence detection):
+    // while recording, report MediaRecorder.getMaxAmplitude() normalized
+    // to 0..1 about every 100ms via window.onMagicNativeRecordingLevel.
+    // The page may ignore it; start/stop behaviour is unchanged.
+    private final Runnable recordingLevelRunnable = new Runnable() {
+        @Override public void run() {
+            if (!recording || recorder == null) return;
+            try {
+                int amplitude = recorder.getMaxAmplitude();
+                double level = Math.min(1.0, Math.max(0.0, amplitude / 32767.0));
+                if (webView != null && !isFinishing()) {
+                    String js = "window.onMagicNativeRecordingLevel&&"
+                        + "window.onMagicNativeRecordingLevel("
+                        + String.format(Locale.US, "%.4f", level) + ");";
+                    webView.evaluateJavascript(js, null);
+                }
+            } catch (Exception ignored) {
+                // Recorder may have just stopped; stop reporting.
+                return;
+            }
+            if (recording && recorder != null) {
+                mainHandler.postDelayed(this, 100);
+            }
+        }
+    };
 
     private File webDir() { File d = new File(getFilesDir(), "web"); if (!d.exists()) d.mkdirs(); return d; }
     private File downloadedIndex() { return new File(webDir(), "index.html"); }
@@ -504,7 +529,10 @@ public class MainActivity extends Activity {
             recording = true;
             mainHandler.removeCallbacks(autoStopRunnable);
             mainHandler.postDelayed(autoStopRunnable, MAX_RECORD_MS);
+            mainHandler.removeCallbacks(recordingLevelRunnable);
+            mainHandler.postDelayed(recordingLevelRunnable, 100);
         } catch (Exception e) {
+            mainHandler.removeCallbacks(recordingLevelRunnable);
             Log.w(TAG, "startRecording failed", e);
             if (rec != null) { try { rec.release(); } catch (Exception ignored) {} }
             if (file.exists()) file.delete();
@@ -517,8 +545,13 @@ public class MainActivity extends Activity {
         // Stop pressed while the permission dialog was up: cancel the
         // pending start so granting later does not begin recording.
         if (pendingNativeRecording && !recording) { pendingNativeRecording = false; return; }
-        if (!recording || recorder == null) { recording = false; return; }
+        if (!recording || recorder == null) {
+            recording = false;
+            mainHandler.removeCallbacks(recordingLevelRunnable);
+            return;
+        }
         mainHandler.removeCallbacks(autoStopRunnable);
+        mainHandler.removeCallbacks(recordingLevelRunnable);
         MediaRecorder rec = recorder;
         File file = recordingFile;
         recorder = null; recordingFile = null; recording = false;
@@ -586,6 +619,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         mainHandler.removeCallbacks(autoStopRunnable);
+        mainHandler.removeCallbacks(recordingLevelRunnable);
         pendingNativeRecording = false;
         if (recorder != null) {
             try { recorder.stop(); } catch (Exception ignored) {}
