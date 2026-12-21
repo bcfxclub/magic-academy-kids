@@ -1,5 +1,6 @@
 package com.bcfxclub.magicacademy;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
@@ -23,7 +24,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
-    private static final int BUNDLED_VERSION = 1;
+    private static final int BUNDLED_VERSION = 2;
     private static final String ORIGIN = "https://magic.local/";
     private static final String[] VERSION_URLS = {
         "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json",
@@ -155,6 +156,15 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    @Override public void onBackPressed() { if (webView != null && webView.canGoBack()) webView.goBack(); else super.onBackPressed(); }
+    @Override public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) { webView.goBack(); return; }
+        new AlertDialog.Builder(this)
+            .setTitle("要退出魔法学院吗？")
+            .setMessage("点「继续玩」就留下来，点「退出」才离开哦。")
+            .setPositiveButton("继续玩", (d, w) -> d.dismiss())
+            .setNegativeButton("退出", (d, w) -> { d.dismiss(); finish(); })
+            .setCancelable(true)
+            .show();
+    }
     @Override protected void onDestroy() { if (webView != null) { webView.destroy(); webView = null; } super.onDestroy(); }
 }
