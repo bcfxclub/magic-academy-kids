@@ -43,7 +43,7 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MagicAcademy";
-    private static final int BUNDLED_VERSION = 5;
+    private static final int BUNDLED_VERSION = 6;
     private static final int REQ_WEB_AUDIO = 1001;
     private static final int REQ_NATIVE_RECORD = 1002;
     private static final int MAX_RECORD_MS = 60000;
