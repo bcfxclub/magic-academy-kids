@@ -653,6 +653,85 @@ span.msp-slot{display:inline-flex;align-items:center;justify-content:center}
  .msp-seesaw-side{font-size:22px;padding:4px 14px}
  .msp-row{min-height:56px;padding:6px 12px}
 }
+/* ---------- 新数学题页矮横屏封顶（如 915x412）：整页一屏不重叠不裁切 ----------
+   固定区（顶栏/算式/题干/选项/重播行）先封顶，舞台拿到约 198px；
+   舞台子项 flex:none 不被压扁，托盘里的物体不再被切、药丸不再被题干压住。
+   只在横屏且高≤560 时生效，平板 1024x600/1280x800 与竖屏不受影响。 */
+@media (orientation:landscape) and (max-height:560px){
+ .msp-wrap{padding:6px 14px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .msp-head{gap:10px}
+ .msp-back{width:40px;height:40px;font-size:23px}
+ .msp-fairy{width:40px;height:40px;border-width:2px}
+ .msp-title{font-size:24px}.msp-sub{font-size:12px}
+ .msp-eq{min-height:34px;margin-top:2px;gap:10px}
+ .msp-listen{width:38px;height:38px}
+ .msp-eq-text{font-size:26px;line-height:1.15}
+ .msp-stage{gap:6px;padding:2px 0}
+ .msp-stage>*{flex:none}
+ .msp-prompt{font-size:17px;line-height:1.3;min-height:1.3em}
+ .msp-piles{gap:10px}
+ .msp-pile{padding:8px;gap:4px;border-radius:1.3rem}
+ .msp-objs{gap:3px}
+ .msp-obj{width:30px!important;height:30px!important}
+ .msp-count{font-size:22px}
+ .msp-pile .msp-count{font-size:24px!important}
+ .msp-pile-label{font-size:13px}
+ .msp-plus{font-size:34px}
+ .msp-bondstrip{font-size:18px;line-height:1.25;padding:5px 18px}
+ .msp-blank{min-width:1.3em;height:1.3em}
+ .msp-svgstage{height:min(30dvh,140px)}
+ .msp-seesaw .msp-svgstage{height:min(18dvh,100px)}
+ .msp-tray{padding:10px 14px;gap:8px;border-radius:1.3rem}
+ .msp-dot{width:36px;height:36px;border-width:3px}
+ .msp-crossdot{width:42px;height:42px;border-width:3px}
+ .msp-slot{width:40px;height:40px;border-width:3px}
+ .msp-options{gap:10px;margin-top:6px}
+ .msp-opt{min-height:56px;font-size:34px;border-radius:1.2rem;padding:4px}
+ .msp-options.stack{grid-template-columns:repeat(3,1fr);max-width:680px}
+ .msp-options.stack .msp-opt{min-height:52px;font-size:24px;padding:4px 2px}
+ .msp-arrow{top:-24px;font-size:24px}
+ .msp-animbar{min-height:56px;gap:6px;margin-top:6px}
+ .msp-skip,.msp-replay,.msp-donebtn{padding:8px 24px;font-size:18px}
+ .msp-foot{flex-direction:row;justify-content:center;align-items:center;gap:12px;margin-top:6px}
+ .msp-foot .msp-replay{padding:7px 20px;font-size:16px;flex:none}
+ .msp-hintline{font-size:13px}
+ .msp-rows{gap:8px}
+ .msp-row{min-height:52px;padding:6px 12px;gap:10px}
+ .msp-rowlabel,.msp-row-label{font-size:15px}
+ .msp-moveobj{width:40px;height:40px}
+ .msp-chain{gap:6px}
+ .msp-chainbox{min-width:48px;height:48px;font-size:26px;border-radius:14px}
+ .msp-chainop{font-size:18px}
+ .msp-chainarrow{font-size:20px}.msp-chainarrow small{font-size:16px}
+ .msp-col{gap:5px}.msp-colrow{font-size:22px;gap:8px}
+ .msp-colrow .msp-chainbox{min-width:48px;height:42px;font-size:24px}
+ .msp-seq{gap:6px}.msp-seqblank{width:48px;height:48px;font-size:26px}
+ .msp-vs,.msp-cmpmark{width:46px;height:46px;font-size:26px}
+ .msp-fact{font-size:16px;padding:3px 16px}
+ .msp-factlist{gap:4px;margin-top:6px}
+ .msp-numballs{gap:10px}.msp-numball{width:48px;height:48px;font-size:28px}
+ .msp-patcol{gap:4px}.msp-patrow{font-size:17px;padding:2px 20px;line-height:1.25}
+ .msp-shapeseq{gap:6px}
+ .msp-shape svg{width:40px;height:40px}
+ .msp-shape.blank{width:48px;height:48px;font-size:26px}
+ .msp-grid3{grid-template-columns:repeat(3,46px);gap:6px}
+ .msp-gridcell{width:46px;height:46px;font-size:24px}
+ .msp-radial{flex-direction:row;align-items:center;gap:16px}
+ .msp-radial .msp-factlist{margin-top:0}
+ .msp-radial-center{width:62px;height:62px;font-size:34px;flex:none}
+ .msp-seesaw-exprs{padding:0 10px}
+ .msp-seesaw-side{font-size:20px;padding:4px 16px}
+ .msp-tree{gap:8px}
+ .msp-tree-top{font-size:28px;padding:5px 26px}
+ .msp-tree-branches{gap:8px}
+ .msp-tree-branch{padding:7px 12px}
+ .msp-tree-branch b{font-size:24px}
+ .msp-tree-branch small{min-width:48px;height:38px;font-size:22px}
+ .msp-bigicon{width:54px;height:54px}
+ .msp-settle .msp-fairy{width:72px;height:72px}
+ .msp-settle h2{font-size:28px}.msp-settle p{font-size:16px}
+ .msp-btn{font-size:19px;padding:10px 26px}
+}
 @media (prefers-reduced-motion:reduce){
  .msp-obj,.msp-pile,.msp-opt,.msp-blank,.msp-arrow{animation-duration:.01s!important;animation-iteration-count:1!important}
 }
