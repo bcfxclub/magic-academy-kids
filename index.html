@@ -65,6 +65,180 @@ img{-webkit-user-drag:none}
 }
 img{max-width:100%}
 @media (max-width:640px){.mg-fairy{transform:scale(.68);transform-origin:100% 100%}}
+
+/* 魔法学院启蒙乐园 横屏比例修复（川哥哥原话：「横屏后比例变大了」）
+   根因：@media(min-width:700px) 平板放大（max-w-xl→52rem、卡片 max-w 330→410 等）
+   只看宽度，手机横屏 915x412 也触发；卡片图 aspect-square 按卡宽定高，
+   388px 宽的卡高约 428px，超过 412px 视口高，文字被裁出屏外。
+   本补丁：横屏按视口高度（dvh）封顶，竖屏完全不触发。
+   用法：追加到两版 Space 自定义样式末尾（在现有 landscape 规则之后）。 */
+
+/* ---------- 平板/桌面横屏（高 561–920，如 1280x800、1440x900） ---------- */
+@media (orientation:landscape) and (min-width:700px) and (max-height:920px){
+  .max-w-xl{max-width:min(1040px,100dvw)!important}
+  /* 6 张学一学卡：3 列 x 2 行，图高按 dvh 封顶、contain 不裁 */
+  .grid-cols-2:has(>:nth-child(6)):not(:has(>:nth-child(7))){
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+  .grid-cols-2 .aspect-square,.grid-cols-3 .aspect-square{max-height:29dvh!important}
+  .grid-cols-2 .aspect-square img,.grid-cols-3 .aspect-square img{object-fit:contain!important}
+  [class*="aspect-[4/5]"]{aspect-ratio:4/3!important}
+  [class*="h-[340px]"],[class*="h-[360px]"]{height:46dvh!important}
+  .sm\:h-52,.sm\:h-56{height:32dvh!important}
+  .h-56,.sm\:h-64{height:32dvh!important}
+  .h-64,.sm\:h-80{height:38dvh!important}
+  .mg-fairy{transform:scale(.85);transform-origin:100% 100%}
+}
+
+/* ---------- 手机横屏矮屏（高 ≤560，如 915x412） ---------- */
+@media (orientation:landscape) and (max-height:560px){
+  .max-w-xl{max-width:min(1120px,100dvw)!important;
+    padding:8px 14px 18px!important}
+  [class*="max-w-["]{max-width:min(560px,135dvh)!important}
+  /* 标题/字号按高度封顶 */
+  .text-6xl{font-size:clamp(30px,9dvh,40px)!important;line-height:1.15!important}
+  .text-5xl{font-size:clamp(26px,7.5dvh,34px)!important;line-height:1.15!important}
+  .text-4xl{font-size:clamp(24px,7dvh,30px)!important;line-height:1.15!important}
+  .text-3xl{font-size:clamp(21px,6dvh,27px)!important;line-height:1.2!important}
+  .text-2xl{font-size:clamp(18px,5.2dvh,22px)!important;line-height:1.2!important}
+  .text-xl{font-size:clamp(16px,4.6dvh,19px)!important}
+  /* 间距收紧 */
+  .mt-10,.mt-9,.mt-8{margin-top:14px!important}
+  .mt-7,.mt-6{margin-top:10px!important}
+  .mt-5{margin-top:8px!important}
+  .py-5,.py-6{padding-top:8px!important;padding-bottom:8px!important}
+  .pb-14,.pb-12,.pb-10{padding-bottom:16px!important}
+  .pt-10,.pt-8{padding-top:10px!important}
+  [class*="min-h-["]{min-height:92px!important}
+  /* 圆形按钮/大图收紧（返回键 56→44，仍可点） */
+  .h-14.w-14{width:44px!important;height:44px!important}
+  .h-20.w-20{width:56px!important;height:56px!important}
+  .h-24.w-24{width:64px!important;height:64px!important}
+  .h-44.w-44{width:118px!important;height:118px!important}
+  .w-48{width:126px!important}
+  /* 网格：默认 2 列→4 列；正好 6 张（学一学）→6 列一排一屏看全；
+     9 张以上（首页游戏岛）→5 列，岛图变矮 */
+  .grid-cols-2{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+  .grid-cols-2:has(>:nth-child(6)):not(:has(>:nth-child(7))){
+    grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  .grid-cols-2:has(>:nth-child(9)){
+    grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .grid-cols-3{max-width:min(100%,175dvh)!important;margin-inline:auto!important;gap:10px!important}
+  .grid-cols-4{gap:10px!important}
+  /* 卡片图：高度封顶 + contain，图片和中英文都不裁 */
+  .grid-cols-2 .aspect-square,.grid-cols-3 .aspect-square,
+  .grid-cols-4 .aspect-square{max-height:37dvh!important}
+  .grid-cols-2 .aspect-square img,.grid-cols-3 .aspect-square img,
+  .grid-cols-4 .aspect-square img{object-fit:contain!important}
+  [class*="aspect-[4/5]"]{aspect-ratio:4/3!important;max-height:37dvh!important}
+  [class*="aspect-[4/3]"]{max-height:37dvh!important}
+  [class*="h-[340px]"],[class*="h-[360px]"]{height:54dvh!important}
+  .sm\:h-52,.sm\:h-56{height:36dvh!important}
+  .h-56,.sm\:h-64{height:36dvh!important}
+  .h-64,.sm\:h-80{height:42dvh!important}
+  .h-44{height:32dvh!important}
+  /* 跟读：双列收紧，卡按高度封顶（覆盖已有 64vh 规则） */
+  .mg-read{grid-template-columns:minmax(210px,300px) 1fr!important;
+    column-gap:18px!important;padding-bottom:10px!important}
+  .mg-read .mg-read-card{max-width:min(300px,54dvh)!important;padding:8px!important;margin-top:4px!important}
+  .mg-read-nav{margin-top:8px!important}
+  .mg-read-controls{margin-top:8px!important}
+  .mg-read-wave{margin-top:6px!important;height:28px!important}
+  /* 密集找不同 / 结算 */
+  .mg-find-frame{max-width:min(94dvw,66dvh)!important;margin-top:6px!important}
+  .mg-settle{padding-top:8px!important;padding-bottom:12px!important}
+  .mg-settle svg{height:min(60px,15dvh)!important;width:auto!important}
+  /* 朵朵缩小不挡卡（原规则只在 max-width:640px 缩，横屏 915 宽不触发） */
+  .mg-fairy{transform:scale(.6);transform-origin:100% 100%}
+  /* 弹窗不超高 */
+  [role="dialog"]{max-height:94dvh!important;overflow:auto!important}
+}
+
+/* 横屏补丁等价补齐（探针实走发现：结算/找不同/绘本/涂色/密集找/数学选项在矮屏仍超高） */
+@media (orientation:landscape) and (min-width:700px) and (max-height:920px){
+  /* 找不同两幅画横排，不竖排撑爆 */
+  .flex-col[class*="max-w-[460px]"]{flex-direction:row!important;max-width:min(980px,150dvh)!important}
+  .flex-col[class*="max-w-[460px]"]>div{flex:1 1 0;min-width:0}
+  /* 绘本/农场找一找场景框按高度收宽，热点图不巨大 */
+  .page-flip,div:has(>img[class*="h-[340px]"]){max-width:min(100%,92dvh)!important;margin-inline:auto!important}
+  /* 涂色画布按高度封顶 */
+  div:has(>.coloring-svg){max-width:min(560px,62dvh)!important;margin-inline:auto!important}
+  /* 翻牌/消消看 12 张以上按高度收宽 */
+  .grid-cols-4:has(>:nth-child(12)){max-width:min(610px,64dvh)!important;margin-inline:auto!important}
+  /* 学一学图高略收，两个按钮一屏；结算按钮横排 */
+  .grid-cols-2 .aspect-square{max-height:27dvh!important}
+  .w-48{width:150px!important}
+  .max-w-xl div:has(>h2)>div:last-child{flex-direction:row!important;flex-wrap:wrap;justify-content:center;margin-top:16px!important}
+  .max-w-xl div:has(>h2)>div:last-child button{padding:10px 22px!important}
+  /* 学一学两个按钮横排 */
+  .max-w-xl:has(>.grid-cols-2){text-align:center}
+  .max-w-xl>button.candy{display:inline-flex!important;margin:14px 6px 0!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .py-4{padding-top:9px!important;padding-bottom:9px!important}
+  .text-lg{font-size:clamp(15px,4.2dvh,17px)!important}
+  .h-16.w-16{width:48px!important;height:48px!important}
+  /* 起名页朵朵图收小，输入框和开始按钮一屏可见 */
+  button[aria-label="听朵朵说话"]>.fairy-bob{width:min(84px,21dvh)!important;height:min(84px,21dvh)!important}
+  [class*="max-w-[420px]"]{max-width:min(640px,152dvh)!important}
+  input[aria-label="孩子的名字"]{padding-top:7px!important;padding-bottom:7px!important}
+  /* 学一学 6 卡中英文一行不换行 */
+  .grid-cols-2:has(>:nth-child(6)):not(:has(>:nth-child(7))) .text-2xl{font-size:19px!important}
+  .grid-cols-2:has(>:nth-child(6)):not(:has(>:nth-child(7))) .text-lg{font-size:15px!important}
+  /* 朵朵气泡收小不压卡片文字 */
+  .mg-fairy [aria-live]{width:168px!important;padding:8px 12px!important}
+  .mg-fairy [aria-live] p{font-size:14px!important;line-height:1.35!important}
+  /* 玩一玩/数学选项卡图高再压，英文不被切 */
+  .grid-cols-3{max-width:min(100%,122dvh)!important}
+  .grid-cols-3 .aspect-square{max-height:22dvh!important}
+  .grid-cols-4 .aspect-square{max-height:26dvh!important}
+  [class*="min-h-["]{min-height:64px!important}
+  /* 翻牌/消消看多卡改多列一屏 */
+  .grid-cols-4:has(>:nth-child(12)){grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:min(100%,150dvh)!important;margin-inline:auto!important}
+  .grid-cols-4:has(>:nth-child(16)){grid-template-columns:repeat(8,minmax(0,1fr))!important}
+  /* 结算：岛图/星星/朵朵收小，按钮横排 */
+  .w-48{width:76px!important}
+  .sm\:w-28{width:76px!important}
+  div[aria-label^="得到"] svg{height:42px!important;width:auto!important}
+  .mg-settle>.fairy-bob{width:88px!important;height:88px!important}
+  .mg-settle>div:last-child,.max-w-xl div:has(>h2)>div:last-child{flex-direction:row!important;flex-wrap:wrap;justify-content:center;margin-top:12px!important}
+  p.bubble-in{padding-top:8px!important;padding-bottom:8px!important}
+  .max-w-xl div:has(>h2)>div:last-child button{padding:8px 18px!important}
+  .max-w-xl div:has(>h2)>div:last-child .text-3xl{font-size:20px!important}
+  /* 找不同两幅画横排 */
+  .flex-col[class*="max-w-[460px]"]{flex-direction:row!important;max-width:min(96dvw,150dvh)!important}
+  .flex-col[class*="max-w-[460px]"]>div{flex:1 1 0;min-width:0}
+  /* 绘本/农场场景框收宽收高，导航一屏 */
+  .page-flip,div:has(>img[class*="h-[340px]"]){max-width:min(100%,150dvh)!important;margin-inline:auto!important}
+  [class*="h-[360px]"]{height:44dvh!important}
+  [class*="h-[340px]"]{height:48dvh!important}
+  /* 密集找一找：提示左、画框右 */
+  div:has(>.mg-find-frame){display:grid!important;grid-template-columns:minmax(240px,320px) 1fr;grid-template-areas:"top top" "prompt frame";column-gap:18px;align-content:start}
+  div:has(>.mg-find-frame)>div:first-child{grid-area:top}
+  div:has(>.mg-find-frame)>div.mt-3{grid-area:prompt;align-self:center}
+  .mg-find-frame{grid-area:frame;max-width:min(94dvw,62dvh)!important;margin:0 auto!important;width:100%}
+  /* 涂色：画布左、颜料和按钮右 */
+  div:has(>div>.coloring-svg){display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"chips chips" "canvas palette" "canvas buttons";column-gap:18px;align-content:start}
+  div:has(>div>.coloring-svg)>div:nth-child(1){grid-area:chips}
+  div:has(>div>.coloring-svg)>div:nth-child(2){grid-area:canvas;width:min(62dvh,420px)!important;max-width:62dvh!important;margin-top:10px!important}
+  div:has(>div>.coloring-svg)>div:nth-child(3){grid-area:palette;max-width:100%!important;margin-top:10px!important}
+  div:has(>div>.coloring-svg)>div:last-child{grid-area:buttons}
+  /* 拼图选图多列一屏 */
+  .grid-cols-5[class*="max-w-[460px]"]{grid-template-columns:repeat(10,minmax(0,1fr))!important;max-width:min(100%,190dvh)!important}
+  /* 数学题面压高，答案一屏 */
+  [class*="min-h-[132px]"],[class*="min-h-[104px]"],[class*="min-h-[118px]"],[class*="min-h-[190px]"]{min-height:0!important;padding:6px!important}
+  [class*="min-h-[132px]"] svg,[class*="min-h-[104px]"] svg{height:34px!important;width:auto!important}
+  p.min-h-9{min-height:0!important;margin-top:6px!important}
+  button[aria-label^="答案"]{max-height:18dvh!important}
+  div:has(>button[aria-label^="再听一次题目"]){margin-top:6px!important}
+  button[aria-label^="再听一次题目"]{width:44px!important;height:44px!important}
+  [class*="min-h-[132px]"],[class*="min-h-[104px]"]{gap:2px!important;padding:4px!important}
+  [class*="min-h-[132px]"] svg,[class*="min-h-[104px]"] svg{height:28px!important}
+  [class*="min-h-[132px]"] .text-3xl{font-size:18px!important;line-height:1.1!important}
+  [class*="min-h-[104px]"] .text-base{font-size:14px!important}
+  [class*="min-h-[132px]"] img,[class*="min-h-[104px]"] img,[class*="min-h-[118px]"] img{width:30px!important;height:30px!important}
+  button[aria-label^="答案"]{max-height:16dvh!important}
+  .grid-cols-4:has(>:nth-child(16)) [class*="text-[15px]"]{font-size:11px!important}
+}
 </style>
 </head>
 <body>
