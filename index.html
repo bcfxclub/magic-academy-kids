@@ -376,5 +376,127 @@ if(!J)return null;if(l)return p("div",{className:"mg-settle screen-in relative m
 })();
 </script>
 
+<script>
+/* 家长区「清除进度」(v8):与改名/休息提醒并列,红色大按钮,两次确认,
+   确认后清全部应用自有 localStorage 键(magic-academy- 开头:名字/星星/
+   秘宝/任务书/迁移标记/休息提醒),回到首次起名。在线更新内容存在 APK
+   文件目录(index.html+version.txt),不在 localStorage,不受影响。 */
+(function(){
+  var KEYS=["magic-academy-child-name","magic-academy-progress-v1",
+    "magic-academy-treasures-v1","magic-academy-quests-v1",
+    "magic-academy-quests-migrated-v1","magic-academy-rest-minutes"];
+  function clearAll(){
+    try{
+      var drop=[];
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k && k.indexOf("magic-academy-")===0) drop.push(k);
+      }
+      KEYS.forEach(function(k){ if(drop.indexOf(k)<0) drop.push(k); });
+      drop.forEach(function(k){ try{localStorage.removeItem(k);}catch(e){} });
+    }catch(e){}
+    try{
+      var sd=[];
+      for(var j=0;j<sessionStorage.length;j++){
+        var sk=sessionStorage.key(j);
+        if(sk && sk.indexOf("magic-academy-")===0) sd.push(sk);
+      }
+      sd.forEach(function(k){ try{sessionStorage.removeItem(k);}catch(e){} });
+    }catch(e){}
+  }
+  function el(tag,css,text){
+    var n=document.createElement(tag);
+    if(css) n.style.cssText=css;
+    if(text!=null) n.textContent=text;
+    return n;
+  }
+  var overlay=null;
+  function closeModal(){
+    if(overlay){ overlay.remove(); overlay=null; }
+    document.removeEventListener("keydown",onKey,true);
+  }
+  function onKey(e){ if(e.key==="Escape"){ e.stopPropagation(); closeModal(); } }
+  function showModal(step){
+    closeModal();
+    overlay=el("div","position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(21,14,56,.72);box-sizing:border-box;");
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-label",step===1?"清除进度确认":"真的清除吗");
+    overlay.id="ma-clear-overlay";
+    var card=el("div","width:100%;max-width:420px;max-height:92dvh;overflow-y:auto;background:#fff7e8;color:#33235e;border-radius:1.8rem;padding:24px 22px;box-shadow:0 10px 0 rgba(0,0,0,.28);box-sizing:border-box;text-align:center;font-family:inherit;");
+    var title=el("p","margin:0;font-size:26px;line-height:1.25;color:#c62828;",step===1?"清除进度":"真的清除吗？");
+    var body=el("p","margin:14px 0 0;font-size:17px;line-height:1.65;color:rgba(51,35,94,.82);",
+      step===1
+        ? "清除后，孩子的名字、星星、秘宝、已学单词和关卡进度都会被清掉，任务书和休息提醒设置也会一起清除。清完会回到重新起名，而且不可恢复。"
+        : "这一步点下去就真的清掉了，名字、星星和秘宝都找不回来啦。");
+    var row=el("div","margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;");
+    var btnCss="flex:1 1 140px;min-height:56px;border:0;border-radius:999px;font-size:19px;cursor:pointer;padding:12px 18px;font-family:inherit;touch-action:manipulation;";
+    var cancel=el("button",btnCss+"background:#fff;color:#33235e;box-shadow:0 5px 0 #c9b896;","取消");
+    cancel.type="button"; cancel.id="ma-clear-cancel";
+    cancel.addEventListener("click",closeModal);
+    var go=el("button",btnCss+"background:#e53935;color:#fff;box-shadow:0 5px 0 #b71c1c;",
+      step===1?"继续清除":"确认清除");
+    go.type="button"; go.id="ma-clear-go";
+    go.addEventListener("click",function(){
+      if(step===1){ showModal(2); return; }
+      clearAll();
+      closeModal();
+      location.reload();
+    });
+    row.appendChild(cancel); row.appendChild(go);
+    card.appendChild(title); card.appendChild(body); card.appendChild(row);
+    overlay.appendChild(card);
+    overlay.addEventListener("click",function(e){ if(e.target===overlay) closeModal(); });
+    document.body.appendChild(overlay);
+    document.addEventListener("keydown",onKey,true);
+    cancel.focus();
+  }
+  function findRestCard(){
+    var ps=document.querySelectorAll("p");
+    for(var i=0;i<ps.length;i++){
+      if(ps[i].textContent.trim()==="休息提醒"){
+        var card=ps[i].parentElement;
+        if(card && card.parentElement) return card;
+      }
+    }
+    return null;
+  }
+  function hideOldClear(){
+    var btns=document.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++){
+      var t=btns[i].textContent.trim();
+      if(t==="清空进度重新开始"||t==="确定清空星星"||t==="不清了"){
+        var wrap=btns[i].closest("div");
+        if(wrap) wrap.style.display="none"; else btns[i].style.display="none";
+      }
+    }
+  }
+  function ensureButton(){
+    hideOldClear();
+    if(document.getElementById("ma-clear-progress")) return;
+    var rest=findRestCard();
+    if(!rest) return;
+    var box=el("div","margin-top:20px;border-radius:1.4rem;background:rgba(229,57,53,.08);padding:16px;box-sizing:border-box;");
+    box.id="ma-clear-progress";
+    var h=el("p","margin:0;font-size:16px;color:#c62828;","清除进度");
+    var d=el("p","margin:2px 0 0;font-size:14px;line-height:1.55;color:rgba(51,35,94,.62);",
+      "把孩子的名字、星星、秘宝和学习进度全部清掉，回到重新起名。清掉以后找不回来。");
+    var b=el("button","margin-top:12px;width:100%;min-height:56px;border:0;border-radius:999px;background:#e53935;color:#fff;font-size:20px;cursor:pointer;padding:12px 18px;box-shadow:0 5px 0 #b71c1c;font-family:inherit;touch-action:manipulation;","清除进度");
+    b.type="button";
+    b.setAttribute("aria-label","清除进度");
+    b.addEventListener("click",function(){ showModal(1); });
+    box.appendChild(h); box.appendChild(d); box.appendChild(b);
+    rest.parentElement.insertBefore(box,rest.nextSibling);
+  }
+  var mo=new MutationObserver(function(){ ensureButton(); });
+  function start(){
+    ensureButton();
+    if(document.body) mo.observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start);
+  else start();
+})();
+</script>
+
 </body>
 </html>
