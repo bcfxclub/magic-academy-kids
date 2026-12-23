@@ -533,7 +533,7 @@ html.magic-lowend .treasure-glint,html.magic-lowend .window-flicker,html.magic-l
 <script>
 /* v16 补丁: 家长区版本显示 + 手动检查更新入口 */
 (function(){
-  var CONTENT_VERSION = 20;
+  var CONTENT_VERSION = 21;
   window.__magicContentVersion = CONTENT_VERSION;
   var VERSION_URLS = [
     "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json",
@@ -1576,6 +1576,85 @@ div[class*="bg-[linear-gradient(180deg,#150e38"] svg{opacity:.28}
   }catch(e){}
   setInterval(tick,900);
   window.__magicColoringSave={save:saveNow,load:load};
+})();
+</script>
+<style id="magic-v21-puzzle">
+/* v21 拼图修复:旧 WebView(Chromium66)不支持 aspect-ratio,画板塌成扁条;
+   选画网格被误标 magic-word-grid(12列)+行高拉满,缩略图挤成细长条。
+   全部改旧内核安全写法:vh/vw 固定高宽 + 明确列数,不依赖 aspect-ratio。 */
+/* ---- 选画页 ---- */
+div.magic-puzzle-select>div.magic-puzzle-pics{grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-rows:auto!important;height:auto!important;align-content:start!important}
+div.magic-puzzle-select>div.magic-puzzle-pics>button{height:20vh!important;min-height:0!important;padding:0!important}
+div.magic-puzzle-select>div.magic-puzzle-pics img{width:100%!important;height:100%!important;object-fit:cover}
+div.magic-puzzle-select>div.magic-puzzle-preview{width:43vh!important;height:43vh!important;max-width:350px!important;max-height:350px!important}
+div.magic-puzzle-select>div.magic-puzzle-preview img{width:100%!important;height:100%!important;object-fit:cover}
+div.magic-puzzle-select>div.magic-puzzle-diff{padding-right:100px!important;box-sizing:border-box!important}
+div.magic-puzzle-select>div.magic-puzzle-diff>button{white-space:nowrap!important}
+@media (orientation:landscape) and (max-height:599px){
+  div.magic-puzzle-select>div.magic-puzzle-pics>button{height:19vh!important}
+  div.magic-puzzle-select>div.magic-puzzle-preview{width:56vh!important;height:56vh!important}
+}
+@media (orientation:portrait){
+  div.magic-puzzle-select>div.magic-puzzle-pics{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  div.magic-puzzle-select>div.magic-puzzle-pics>button{height:16vw!important}
+  div.magic-puzzle-select>div.magic-puzzle-preview{width:52vw!important;height:52vw!important}
+  div.magic-puzzle-select>div.magic-puzzle-diff{padding-right:88px!important}
+}
+/* ---- 拼图画板页 ---- */
+div.magic-puzzle-page{padding-bottom:8px!important}
+div.magic-puzzle-play{padding-top:6px!important;padding-bottom:6px!important}
+div.magic-puzzle-board{width:55vh!important;height:55vh!important;max-width:94vw!important;margin-top:10px!important;margin-left:auto!important;margin-right:auto!important}
+div.magic-puzzle-board>div.magic-puzzle-grid{width:100%!important;height:100%!important}
+div.magic-puzzle-board>div.magic-puzzle-grid>button{min-height:0!important;min-width:0!important}
+@media (orientation:landscape) and (max-height:599px){
+  div.magic-puzzle-board{width:46vh!important;height:46vh!important;margin-top:6px!important}
+  div.magic-puzzle-play>p{margin-top:4px!important;font-size:16px!important}
+  div.magic-puzzle-tray{min-height:68px!important;margin-top:4px!important}
+  div.magic-puzzle-tray>button{width:62px!important;height:62px!important}
+}
+@media (orientation:portrait){
+  div.magic-puzzle-board{width:88vw!important;height:88vw!important}
+}
+</style>
+<script>
+/* v21:给拼图选画/画板打标记类,清掉误标的 magic-word-grid */
+(function(){
+  function add(e,c){if(e&&e.classList&&!e.classList.contains(c))e.classList.add(c)}
+  function tick(){
+    try{
+      var h1=document.querySelector('h1');
+      if(!h1||(h1.textContent||'').indexOf('魔法拼图')<0)return;
+      var sel=document.querySelector('div.magic-puzzle-select');
+      if(sel&&sel.children.length===4){
+        var pics=sel.children[1];
+        if(pics){pics.classList.remove('magic-word-grid');add(pics,'magic-puzzle-pics');}
+        add(sel.children[2],'magic-puzzle-preview');
+        add(sel.children[3],'magic-puzzle-diff');
+      }
+      var grids=document.querySelectorAll('div.aspect-square');
+      for(var i=0;i<grids.length;i++){
+        var g=grids[i],p=g.parentElement;
+        if(p&&g.children.length>=4&&g.children[0].tagName==='BUTTON'){
+          add(g,'magic-puzzle-grid');add(p,'magic-puzzle-board');
+          var play=p.parentElement;add(play,'magic-puzzle-play');
+          if(play){
+            for(var j=0;j<play.children.length;j++){
+              var c=play.children[j];
+              if(c!==p&&c.tagName==='DIV'&&c.querySelector('button')&&c.children.length>=1&&
+                 (c.className||'').indexOf('flex-wrap')>=0)add(c,'magic-puzzle-tray');
+            }
+            var page=play;
+            while(page&&page!==document.body){
+              if((page.className||'').indexOf('max-w-xl')>=0){add(page,'magic-puzzle-page');break;}
+              page=page.parentElement;
+            }
+          }
+        }
+      }
+    }catch(e){}
+  }
+  try{new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  setInterval(tick,700);tick();
 })();
 </script>
 </body>
