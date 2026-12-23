@@ -1301,5 +1301,154 @@ html.magic-lowend .treasure-glint,html.magic-lowend .window-flicker,html.magic-l
 })();
 </script>
 
+<style>
+/* v16: parent-zone update panel */
+#magic-update-panel{margin-top:1.25rem;border-radius:1.4rem;background:rgba(51,35,94,.06);padding:1rem}
+#magic-update-panel .mup-title{font-size:1rem;color:#33235e}
+#magic-update-panel .mup-ver{margin-top:.125rem;font-size:.875rem;color:rgba(51,35,94,.6);line-height:1.5}
+#magic-update-panel .mup-row{margin-top:.75rem;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
+#magic-update-check{border:0;cursor:pointer;border-radius:999px;padding:.625rem 1.25rem;font-size:1.125rem;background:#ff7bac;color:#fff;box-shadow:0 4px 0 #c2457a;font-family:inherit}
+#magic-update-check:active{-webkit-transform:translateY(2px);transform:translateY(2px);box-shadow:0 2px 0 #c2457a}
+#magic-update-check[disabled]{opacity:.55}
+#magic-update-status{margin-left:.75rem;font-size:.95rem;color:#33235e;line-height:1.45}
+</style>
+<script>
+/* v16 补丁: 家长区版本显示 + 手动检查更新入口 */
+(function(){
+  var CONTENT_VERSION = 16;
+  window.__magicContentVersion = CONTENT_VERSION;
+  var VERSION_URLS = [
+    "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json",
+    "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json",
+    "https://fastly.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json",
+    "https://gcore.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json"
+  ];
+  function nativeInfo(){
+    try{
+      if(window.MagicNative && window.MagicNative.getVersionInfo){
+        return JSON.parse(window.MagicNative.getVersionInfo());
+      }
+    }catch(e){}
+    return null;
+  }
+  function versionText(){
+    var info = nativeInfo();
+    if(info && info.contentVersion){
+      return "内容版本 v" + info.contentVersion + " · App 版本 v" + (info.apkVersionName || "?")
+        + "。打开 App 会自动检查更新，也可以点右边手动检查。";
+    }
+    return "内容版本 v" + CONTENT_VERSION + "（网页版）。点右边可以检查有没有新版本。";
+  }
+  function setStatus(panel, text){
+    var el = panel.querySelector("#magic-update-status");
+    if(el) el.textContent = text;
+  }
+  function webCheck(panel, btn){
+    setStatus(panel, "正在检查…");
+    btn.disabled = true;
+    var settled = false, pending = VERSION_URLS.length, best = -1;
+    function finish(){
+      if(settled) return;
+      settled = true;
+      btn.disabled = false;
+      if(best > CONTENT_VERSION){
+        setStatus(panel, "发现新版本 v" + best + "，刷新页面就能用上啦。");
+      }else if(best >= 0){
+        setStatus(panel, "已经是最新版啦（v" + CONTENT_VERSION + "）。");
+      }else{
+        setStatus(panel, "连不上更新服务器，请确认已联网，再点一次重试。");
+      }
+    }
+    if(!window.fetch){ finish(); return; }
+    VERSION_URLS.forEach(function(u){
+      var url = u + "?t=" + Date.now() + "&r=" + Math.floor(Math.random() * 1000000);
+      var done = false;
+      var timer = setTimeout(function(){ if(!done){ done = true; pending--; if(pending <= 0) finish(); } }, 7000);
+      window.fetch(url, {cache: "no-store"}).then(function(r){
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(function(j){
+        if(done) return;
+        done = true; clearTimeout(timer);
+        if(j && typeof j.version === "number" && j.version > best) best = j.version;
+        if(best > CONTENT_VERSION){ finish(); return; }
+        pending--; if(pending <= 0) finish();
+      }).catch(function(){
+        if(done) return;
+        done = true; clearTimeout(timer);
+        pending--; if(pending <= 0) finish();
+      });
+    });
+  }
+  function buildPanel(){
+    var panel = document.createElement("div");
+    panel.id = "magic-update-panel";
+    var title = document.createElement("p");
+    title.className = "mup-title";
+    title.textContent = "版本与更新";
+    var ver = document.createElement("p");
+    ver.className = "mup-ver";
+    ver.textContent = versionText();
+    var row = document.createElement("div");
+    row.className = "mup-row";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "magic-update-check";
+    btn.textContent = "检查更新";
+    btn.setAttribute("aria-label", "检查更新");
+    var status = document.createElement("span");
+    status.id = "magic-update-status";
+    btn.addEventListener("click", function(){
+      try{
+        if(window.MagicNative && window.MagicNative.checkUpdateManual){
+          setStatus(panel, "正在检查…结果会弹窗告诉你。");
+          window.MagicNative.checkUpdateManual();
+          return;
+        }
+      }catch(e){}
+      webCheck(panel, btn);
+    });
+    row.appendChild(btn);
+    row.appendChild(status);
+    panel.appendChild(title);
+    panel.appendChild(ver);
+    panel.appendChild(row);
+    return panel;
+  }
+  function mark(){
+    try{
+      if(document.getElementById("magic-update-panel")) return;
+      var heads = document.querySelectorAll("p");
+      for(var i = 0; i < heads.length; i++){
+        if((heads[i].textContent || "").replace(/\s/g, "") === "休息提醒"){
+          var section = heads[i].parentElement;
+          if(section && section.parentElement){
+            var panel = buildPanel();
+            if(section.nextSibling){
+              section.parentElement.insertBefore(panel, section.nextSibling);
+            }else{
+              section.parentElement.appendChild(panel);
+            }
+          }
+          return;
+        }
+      }
+    }catch(e){}
+  }
+  var scheduled = false;
+  function schedule(){
+    if(scheduled) return;
+    scheduled = true;
+    var run = function(){ scheduled = false; mark(); };
+    if(window.requestAnimationFrame) requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
+  if(window.MutationObserver){
+    var mo = new MutationObserver(schedule);
+    mo.observe(document.documentElement, {childList: true, subtree: true});
+  }
+  mark();
+})();
+</script>
 </body>
 </html>

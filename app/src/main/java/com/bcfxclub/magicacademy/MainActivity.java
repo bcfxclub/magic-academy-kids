@@ -2,6 +2,8 @@ package com.bcfxclub.magicacademy;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.MediaRecorder;
@@ -39,28 +41,39 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Locale;
 import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MagicAcademy";
-    private static final int BUNDLED_VERSION = 14;
+    private static final int BUNDLED_VERSION = 16;
     private static final int REQ_WEB_AUDIO = 1001;
     private static final int REQ_NATIVE_RECORD = 1002;
     private static final int MAX_RECORD_MS = 60000;
     private static final String ORIGIN = "https://magic.local/";
-    // raw first: jsDelivr branch cache can lag hours behind a push, and a
-    // stale version.json/index from the CDN must not mask a newer release.
+    // Update sources are raced in parallel (see checkUpdateRound): the
+    // first source reporting a newer version prompts immediately, so a
+    // slow/blocked source can no longer delay or swallow the prompt.
+    // jsDelivr is listed on three edge hostnames because any single edge
+    // may be unreachable from the device network while another works.
     private static final String[] VERSION_URLS = {
         "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json",
-        "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json"
+        "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json",
+        "https://fastly.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json",
+        "https://gcore.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json"
     };
     private static final String[] INDEX_URLS = {
         "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/index.html",
-        "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/index.html"
+        "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/index.html",
+        "https://fastly.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/index.html",
+        "https://gcore.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/index.html"
     };
     private WebView webView;
     private boolean updateDialogShowing = false;
+    private volatile boolean updateChecking = false;
+    private volatile long lastCheckStartMs = 0;
+    private volatile long lastCheckSuccessMs = 0;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     // TTS state; guarded by ttsLock (bridge methods run on a binder thread).
     private final Object ttsLock = new Object();
@@ -110,10 +123,32 @@ public class MainActivity extends Activity {
             File f = new File(webDir(), "version.txt");
             if (!f.exists() || !dl.exists() || dl.length() <= 100000) return -1;
             BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8));
-            String line = r.readLine(); r.close();
+            String line = r.readLine();
+            String sizeLine = r.readLine(); r.close();
             if (line == null) return -1;
+            // version.txt lines: version / byte size / md5 (size+md5 added
+            // in APK v2.0). If a size was recorded and the file on disk no
+            // longer matches it, the download is truncated/corrupt: ignore
+            // it so the bundled page serves and the update re-prompts
+            // instead of the bad copy suppressing updates forever.
+            if (sizeLine != null && !sizeLine.trim().isEmpty()) {
+                long recorded = Long.parseLong(sizeLine.trim());
+                if (recorded > 0 && dl.length() != recorded) return -1;
+            }
             return Integer.parseInt(line.trim());
         } catch (Exception ignored) { return -1; }
+    }
+    private String apkVersionName() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return pi.versionName != null ? pi.versionName : "";
+        } catch (Exception e) { return ""; }
+    }
+    private long apkVersionCode() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+        } catch (Exception e) { return 0; }
     }
     private int currentVersion() {
         return Math.max(BUNDLED_VERSION, downloadedVersion());
@@ -173,13 +208,30 @@ public class MainActivity extends Activity {
         });
         setContentView(webView);
         webView.loadUrl(ORIGIN + "index.html");
-        checkUpdate();
+        checkUpdate(false);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        // Cold start may race Wi-Fi wake-up: if no update source has
+        // answered yet in this process, retry when the app comes back to
+        // the foreground (throttled), instead of staying silent until the
+        // process is killed.
+        long now = System.currentTimeMillis();
+        if (lastCheckSuccessMs == 0 && !updateChecking && !updateDialogShowing
+                && now - lastCheckStartMs > 45000) {
+            checkUpdate(false);
+        }
     }
 
     private String fetchText(String urlStr) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(urlStr + "?t=" + System.currentTimeMillis()).openConnection();
-        c.setConnectTimeout(8000); c.setReadTimeout(15000);
+        String bust = "?t=" + System.currentTimeMillis() + "&r=" + (int) (Math.random() * 1000000);
+        HttpURLConnection c = (HttpURLConnection) new URL(urlStr + bust).openConnection();
+        c.setConnectTimeout(6000); c.setReadTimeout(8000);
+        c.setUseCaches(false);
         c.setRequestProperty("Cache-Control", "no-cache");
+        c.setRequestProperty("Pragma", "no-cache");
+        c.setRequestProperty("User-Agent", "MagicAcademy/" + apkVersionName() + " Android");
         if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
         BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8));
         StringBuilder sb = new StringBuilder(); String line;
@@ -188,63 +240,228 @@ public class MainActivity extends Activity {
         return sb.toString();
     }
 
-    private void checkUpdate() {
+    private static class RemoteInfo {
+        int version = -1; long size = 0; String md5 = ""; String source = "";
+    }
+
+    // One parallel round over all sources. Returns as soon as any source
+    // reports a version newer than current (prompt must not wait for slow
+    // sources), otherwise after all sources answer or the deadline hits.
+    // Returns null when every source failed; otherwise the best info seen
+    // (version <= current means up to date).
+    private RemoteInfo checkUpdateRound(final int current) {
+        final Object lock = new Object();
+        final RemoteInfo[] best = new RemoteInfo[1];
+        final int[] done = new int[1];
+        for (final String u : VERSION_URLS) {
+            new Thread(() -> {
+                try {
+                    JSONObject j = new JSONObject(fetchText(u));
+                    RemoteInfo info = new RemoteInfo();
+                    info.version = j.optInt("version", -1);
+                    info.size = j.optLong("size", 0);
+                    info.md5 = j.optString("md5", "");
+                    info.source = u;
+                    if (info.version < 0) throw new Exception("bad version.json");
+                    Log.i(TAG, "update check ok " + u + " -> v" + info.version);
+                    synchronized (lock) {
+                        if (best[0] == null || info.version > best[0].version) best[0] = info;
+                        done[0]++; lock.notifyAll();
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "update check failed " + u + ": " + e);
+                    synchronized (lock) { done[0]++; lock.notifyAll(); }
+                }
+            }).start();
+        }
+        long deadline = System.currentTimeMillis() + 12000;
+        synchronized (lock) {
+            while (true) {
+                if (best[0] != null && best[0].version > current) return best[0];
+                if (done[0] >= VERSION_URLS.length) return best[0];
+                long wait = deadline - System.currentTimeMillis();
+                if (wait <= 0) return best[0];
+                try { lock.wait(wait); } catch (InterruptedException e) { return best[0]; }
+            }
+        }
+    }
+
+    private boolean isSnoozed(int version) {
+        try {
+            SharedPreferences sp = getSharedPreferences("magic-update", MODE_PRIVATE);
+            return sp.getInt("snoozedVersion", -1) == version
+                && System.currentTimeMillis() - sp.getLong("snoozedAt", 0) < 12L * 3600 * 1000;
+        } catch (Exception e) { return false; }
+    }
+    private void snooze(int version) {
+        try {
+            getSharedPreferences("magic-update", MODE_PRIVATE).edit()
+                .putInt("snoozedVersion", version)
+                .putLong("snoozedAt", System.currentTimeMillis()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    // manual=true comes from the parent-zone button and always reports a
+    // result (new version / up to date / network failure with retry).
+    // Automatic checks retry with backoff when every source fails, so a
+    // cold start before Wi-Fi is ready no longer means "no prompt ever".
+    private void checkUpdate(final boolean manual) {
+        synchronized (this) {
+            if (updateChecking) {
+                if (manual) runOnUiThread(() ->
+                    Toast.makeText(this, "正在检查更新…", Toast.LENGTH_SHORT).show());
+                return;
+            }
+            updateChecking = true;
+            lastCheckStartMs = System.currentTimeMillis();
+        }
+        final AlertDialog[] progress = new AlertDialog[1];
+        if (manual) {
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                progress[0] = new AlertDialog.Builder(this)
+                    .setTitle("检查更新")
+                    .setMessage("正在检查有没有新版本…")
+                    .setCancelable(false).show();
+            });
+        }
         new Thread(() -> {
             try {
-                int remote = -1;
-                for (String u : VERSION_URLS) {
-                    try {
-                        JSONObject j = new JSONObject(fetchText(u));
-                        remote = Math.max(remote, j.optInt("version", -1));
-                    } catch (Exception ignored) {}
+                int attempts = manual ? 1 : 4;
+                long[] backoffMs = {5000, 15000, 40000};
+                for (int attempt = 0; attempt < attempts; attempt++) {
+                    if (attempt > 0) {
+                        try { Thread.sleep(backoffMs[Math.min(attempt - 1, backoffMs.length - 1)]); }
+                        catch (InterruptedException e) { return; }
+                        if (isFinishing()) return;
+                        lastCheckStartMs = System.currentTimeMillis();
+                    }
+                    RemoteInfo info = checkUpdateRound(currentVersion());
+                    if (info != null) {
+                        lastCheckSuccessMs = System.currentTimeMillis();
+                        final RemoteInfo found = info;
+                        runOnUiThread(() -> {
+                            if (progress[0] != null) progress[0].dismiss();
+                            if (found.version > currentVersion()) {
+                                if (manual || !isSnoozed(found.version)) promptUpdate(found);
+                            } else if (manual) {
+                                showUpToDate();
+                            }
+                        });
+                        return;
+                    }
+                    Log.w(TAG, "update check round " + (attempt + 1) + " all sources failed");
                 }
-                if (remote <= currentVersion()) return;
-                final int newVersion = remote;
-                runOnUiThread(() -> promptUpdate(newVersion));
-            } catch (Exception ignored) {}
+                // Every source failed on every attempt.
+                lastCheckStartMs = System.currentTimeMillis();
+                if (manual) {
+                    runOnUiThread(() -> {
+                        if (progress[0] != null) progress[0].dismiss();
+                        showCheckFailed();
+                    });
+                }
+            } finally {
+                synchronized (this) { updateChecking = false; }
+                if (manual) runOnUiThread(() -> {
+                    if (progress[0] != null && progress[0].isShowing()) progress[0].dismiss();
+                });
+            }
         }).start();
     }
 
-    private void promptUpdate(int newVersion) {
+    private void showUpToDate() {
         if (isFinishing() || updateDialogShowing) return;
         updateDialogShowing = true;
         new AlertDialog.Builder(this)
-            .setTitle("发现新版本")
-            .setMessage("魔法学院有新内容啦！要现在更新吗？更新大约 9MB，建议连 Wi-Fi。")
-            .setPositiveButton("立即更新", (d, w) -> { d.dismiss(); updateDialogShowing = false; startDownload(newVersion); })
-            .setNegativeButton("稍后再说", (d, w) -> { d.dismiss(); updateDialogShowing = false; })
+            .setTitle("已经是最新版")
+            .setMessage("魔法学院内容 v" + currentVersion() + "，App v" + apkVersionName()
+                + "，不用更新啦。")
+            .setPositiveButton("好", (d, w) -> { d.dismiss(); updateDialogShowing = false; })
             .setCancelable(true)
             .setOnCancelListener(d -> updateDialogShowing = false)
             .show();
     }
 
+    private void showCheckFailed() {
+        if (isFinishing() || updateDialogShowing) return;
+        updateDialogShowing = true;
+        new AlertDialog.Builder(this)
+            .setTitle("检查更新失败")
+            .setMessage("连不上更新服务器（当前内容 v" + currentVersion() + "，App v"
+                + apkVersionName() + "）。请确认平板已联网，再重试。")
+            .setPositiveButton("重试", (d, w) -> { d.dismiss(); updateDialogShowing = false; checkUpdate(true); })
+            .setNegativeButton("先玩现在的", (d, w) -> { d.dismiss(); updateDialogShowing = false; })
+            .setCancelable(true)
+            .setOnCancelListener(d -> updateDialogShowing = false)
+            .show();
+    }
+
+    private void promptUpdate(RemoteInfo info) {
+        if (isFinishing() || updateDialogShowing) return;
+        updateDialogShowing = true;
+        String sizeText = info.size > 0
+            ? String.format(Locale.CHINA, "约 %.1fMB", info.size / 1048576.0) : "约 12MB";
+        new AlertDialog.Builder(this)
+            .setTitle("发现新版本")
+            .setMessage("魔法学院有新内容啦（内容 v" + info.version + "，现在是 v"
+                + currentVersion() + "）！要现在更新吗？更新" + sizeText + "，建议连 Wi-Fi。")
+            .setPositiveButton("立即更新", (d, w) -> { d.dismiss(); updateDialogShowing = false; startDownload(info); })
+            .setNegativeButton("稍后再说", (d, w) -> { d.dismiss(); updateDialogShowing = false; snooze(info.version); })
+            .setCancelable(true)
+            .setOnCancelListener(d -> { updateDialogShowing = false; snooze(info.version); })
+            .show();
+    }
+
     private interface ProgressCallback { void onProgress(long done, long total); }
 
-    private String downloadIndex(File tmp, ProgressCallback cb) {
+    private String downloadIndex(File tmp, RemoteInfo expected, ProgressCallback cb) {
         String lastError = "网络连接失败";
         for (String urlStr : INDEX_URLS) {
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(urlStr + "?t=" + System.currentTimeMillis()).openConnection();
+                String bust = "?t=" + System.currentTimeMillis() + "&r=" + (int) (Math.random() * 1000000);
+                HttpURLConnection c = (HttpURLConnection) new URL(urlStr + bust).openConnection();
                 c.setConnectTimeout(8000); c.setReadTimeout(60000);
+                c.setUseCaches(false);
                 c.setRequestProperty("Cache-Control", "no-cache");
+                c.setRequestProperty("Pragma", "no-cache");
+                c.setRequestProperty("User-Agent", "MagicAcademy/" + apkVersionName() + " Android");
                 int code = c.getResponseCode();
                 if (code != 200) { lastError = "服务器返回 HTTP " + code; continue; }
                 long totalLen = c.getContentLengthLong();
                 InputStream in = c.getInputStream();
                 OutputStream out = new FileOutputStream(tmp);
+                MessageDigest digest = MessageDigest.getInstance("MD5");
                 byte[] buf = new byte[65536]; int n; long total = 0; long lastUi = 0;
                 while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n); total += n;
+                    out.write(buf, 0, n); digest.update(buf, 0, n); total += n;
                     long now = System.currentTimeMillis();
                     if (now - lastUi > 150) { lastUi = now; cb.onProgress(total, totalLen); }
                 }
                 cb.onProgress(total, totalLen);
                 out.close(); in.close(); c.disconnect();
                 if (total < 100000) { lastError = "下载文件不完整"; continue; }
+                // A truncated body must never be recorded as the new
+                // version: verify against Content-Length and, when
+                // version.json provides them, the exact size and MD5.
+                if (totalLen > 0 && total != totalLen) { lastError = "下载文件不完整"; continue; }
+                if (expected.size > 0 && total != expected.size) { lastError = "下载文件大小不对"; continue; }
+                if (expected.md5 != null && !expected.md5.isEmpty()) {
+                    StringBuilder hex = new StringBuilder();
+                    for (byte b : digest.digest()) hex.append(String.format(Locale.US, "%02x", b));
+                    if (!hex.toString().equalsIgnoreCase(expected.md5.trim())) {
+                        lastError = "下载文件校验不对"; continue;
+                    }
+                }
                 FileInputStream fis = new FileInputStream(tmp);
-                byte[] head = new byte[512]; int hn = fis.read(head); fis.close();
+                byte[] head = new byte[512]; int hn = fis.read(head);
+                long tailSkip = Math.max(0, total - 1024);
+                fis.getChannel().position(tailSkip);
+                byte[] tail = new byte[1024]; int tn = fis.read(tail); fis.close();
                 String h = new String(head, 0, Math.max(hn, 0), StandardCharsets.UTF_8).toLowerCase();
-                if (!h.contains("<html") && !h.contains("<!doctype")) { lastError = "下载内容不正确"; continue; }
+                String t = new String(tail, 0, Math.max(tn, 0), StandardCharsets.UTF_8).toLowerCase();
+                if ((!h.contains("<html") && !h.contains("<!doctype")) || !t.contains("</html>")) {
+                    lastError = "下载内容不正确"; continue;
+                }
                 return null; // success
             } catch (Exception e) {
                 lastError = e.getMessage() != null ? e.getMessage() : "网络连接失败";
@@ -253,7 +470,8 @@ public class MainActivity extends Activity {
         return lastError;
     }
 
-    private void startDownload(int newVersion) {
+    private void startDownload(RemoteInfo info) {
+        final int newVersion = info.version;
         if (isFinishing()) return;
         int pad = (int) (24 * getResources().getDisplayMetrics().density);
         LinearLayout layout = new LinearLayout(this);
@@ -277,7 +495,7 @@ public class MainActivity extends Activity {
 
         new Thread(() -> {
             File tmp = new File(webDir(), "index.html.tmp");
-            String error = downloadIndex(tmp, (done, total) -> runOnUiThread(() -> {
+            String error = downloadIndex(tmp, info, (done, total) -> runOnUiThread(() -> {
                 if (total > 0) {
                     int pct = (int) Math.min(100, done * 100 / total);
                     bar.setIndeterminate(false);
@@ -294,8 +512,18 @@ public class MainActivity extends Activity {
                     File dest = downloadedIndex();
                     if (dest.exists()) dest.delete();
                     if (!tmp.renameTo(dest)) throw new Exception("保存更新文件失败");
-                    FileOutputStream vf = new FileOutputStream(new File(webDir(), "version.txt"));
-                    vf.write(String.valueOf(newVersion).getBytes(StandardCharsets.UTF_8)); vf.close();
+                    // Record version + exact size + md5 atomically; the
+                    // size lets downloadedVersion() detect a later
+                    // truncated/corrupt copy and re-prompt.
+                    File vtmp = new File(webDir(), "version.txt.tmp");
+                    FileOutputStream vf = new FileOutputStream(vtmp);
+                    String record = newVersion + "\n" + dest.length() + "\n"
+                        + (info.md5 != null ? info.md5 : "") + "\n";
+                    vf.write(record.getBytes(StandardCharsets.UTF_8));
+                    vf.flush(); vf.getFD().sync(); vf.close();
+                    File vdest = new File(webDir(), "version.txt");
+                    if (vdest.exists()) vdest.delete();
+                    if (!vtmp.renameTo(vdest)) throw new Exception("保存更新文件失败");
                 } catch (Exception e) {
                     error = e.getMessage() != null ? e.getMessage() : "保存更新失败";
                 }
@@ -317,7 +545,7 @@ public class MainActivity extends Activity {
                     new AlertDialog.Builder(this)
                         .setTitle("更新失败")
                         .setMessage("没下载成功：" + finalError + "\n可以重试，或者先玩现在的版本。")
-                        .setPositiveButton("重试", (d, w) -> { d.dismiss(); startDownload(newVersion); })
+                        .setPositiveButton("重试", (d, w) -> { d.dismiss(); startDownload(info); })
                         .setNegativeButton("先玩旧版", (d, w) -> d.dismiss())
                         .setCancelable(true)
                         .show();
@@ -330,6 +558,20 @@ public class MainActivity extends Activity {
     // Methods run on a binder thread: TTS calls are thread-safe and guarded
     // by ttsLock; recording work is marshalled to the UI thread.
     private class MagicNativeBridge {
+        @JavascriptInterface public String getVersionInfo() {
+            try {
+                JSONObject j = new JSONObject();
+                j.put("contentVersion", currentVersion());
+                j.put("bundledVersion", BUNDLED_VERSION);
+                j.put("downloadedVersion", downloadedVersion());
+                j.put("apkVersionName", apkVersionName());
+                j.put("apkVersionCode", apkVersionCode());
+                return j.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void checkUpdateManual() {
+            runOnUiThread(() -> checkUpdate(true));
+        }
         @JavascriptInterface public void speak(String text) { speakNative(text); }
         @JavascriptInterface public void stopSpeaking() { stopSpeakingNative(); }
         @JavascriptInterface public void startRecording() {
