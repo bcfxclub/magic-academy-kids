@@ -48,13 +48,15 @@ public class MainActivity extends Activity {
     private static final int REQ_NATIVE_RECORD = 1002;
     private static final int MAX_RECORD_MS = 60000;
     private static final String ORIGIN = "https://magic.local/";
+    // raw first: jsDelivr branch cache can lag hours behind a push, and a
+    // stale version.json/index from the CDN must not mask a newer release.
     private static final String[] VERSION_URLS = {
-        "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json",
-        "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json"
+        "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json",
+        "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/version.json"
     };
     private static final String[] INDEX_URLS = {
-        "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/index.html",
-        "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/index.html"
+        "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/index.html",
+        "https://cdn.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/index.html"
     };
     private WebView webView;
     private boolean updateDialogShowing = false;
@@ -191,8 +193,7 @@ public class MainActivity extends Activity {
                 for (String u : VERSION_URLS) {
                     try {
                         JSONObject j = new JSONObject(fetchText(u));
-                        remote = j.optInt("version", -1);
-                        if (remote > 0) break;
+                        remote = Math.max(remote, j.optInt("version", -1));
                     } catch (Exception ignored) {}
                 }
                 if (remote <= currentVersion()) return;
