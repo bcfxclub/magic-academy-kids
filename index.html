@@ -1440,5 +1440,143 @@ div[class*="bg-[linear-gradient(180deg,#150e38"] svg{opacity:.28}
   .magic-book-head h2{font-size:19px!important}
 }
 </style>
+<script>
+/* v20 涂色保存:填色自动存 localStorage,退出重进恢复;保存按钮+提示+我的作品 */
+(function(){
+  var KEY='magic-academy-coloring-v1', DEF='#fff7e8', applying=false, curPattern=null;
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function store(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  function root(){return document.querySelector('.mg-has-coloring2')}
+  function svg(){var r=root();return r?r.querySelector('.coloring-svg'):null}
+  function pattern(){var s=svg();return s?s.getAttribute('aria-label'):null}
+  function regions(){var s=svg();return s?[].slice.call(s.querySelectorAll('[data-region]')):[]}
+  function saveNow(){
+    var p=pattern();if(!p)return 0;
+    var fills={},n=0;
+    regions().forEach(function(el){
+      var f=el.getAttribute('fill');
+      if(f&&f!==DEF){fills[el.getAttribute('data-region')]=f;n++}
+    });
+    var o=load();
+    if(n)o[p]=fills;else delete o[p];
+    store(o);return n;
+  }
+  function applySaved(){
+    var p=pattern();if(!p)return;
+    var saved=load()[p];if(!saved)return;
+    applying=true;
+    regions().forEach(function(el){
+      var f=saved[el.getAttribute('data-region')];
+      if(f&&el.getAttribute('fill')!==f)el.setAttribute('fill',f);
+    });
+    applying=false;
+  }
+  function toast(msg){
+    var t=document.getElementById('magic-coloring-toast');
+    if(!t){
+      t=document.createElement('div');t.id='magic-coloring-toast';
+      t.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:200;background:#33235e;color:#fff7e8;font-size:20px;padding:12px 26px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none;transition:opacity .3s';
+      document.body.appendChild(t);
+    }
+    t.textContent=msg;t.style.opacity='1';
+    clearTimeout(t._h);t._h=setTimeout(function(){t.style.opacity='0'},2200);
+  }
+  function gallery(){
+    var old=document.getElementById('magic-coloring-gallery');
+    if(old){old.parentNode.removeChild(old);return}
+    var o=load(),names=Object.keys(o);
+    var box=document.createElement('div');box.id='magic-coloring-gallery';
+    box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:210;background:#fff7e8;border:4px solid #ffd93d;border-radius:24px;padding:20px 24px;min-width:300px;max-width:90vw;max-height:80vh;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.4);text-align:center';
+    var h=document.createElement('div');h.textContent='我的作品';h.style.cssText='font-size:26px;color:#33235e;margin-bottom:12px';
+    box.appendChild(h);
+    if(!names.length){
+      var e=document.createElement('div');e.textContent='还没有保存的作品，画好点「保存作品」吧';
+      e.style.cssText='font-size:18px;color:#6a5a8a;padding:8px 0 14px';box.appendChild(e);
+    }
+    names.forEach(function(name){
+      var row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 4px;border-top:2px dashed #e8d9b0';
+      var lab=document.createElement('span');
+      lab.textContent=name+'（已涂 '+Object.keys(o[name]).length+' 处）';
+      lab.style.cssText='font-size:20px;color:#33235e';
+      var btn=document.createElement('button');btn.type='button';btn.textContent='继续画';
+      btn.style.cssText='font-size:18px;background:#ff7bac;color:#fff;border:none;border-radius:999px;padding:8px 20px;cursor:pointer';
+      btn.onclick=function(){
+        box.parentNode.removeChild(box);
+        var r=root();if(!r)return;
+        var chips=r.children[0]?[].slice.call(r.children[0].querySelectorAll('button')):[];
+        for(var i=0;i<chips.length;i++){
+          if((chips[i].textContent||'').indexOf(name)>=0){chips[i].click();break}
+        }
+        setTimeout(applySaved,120);setTimeout(applySaved,450);
+      };
+      row.appendChild(lab);row.appendChild(btn);box.appendChild(row);
+    });
+    var close=document.createElement('button');close.type='button';close.textContent='关上';
+    close.style.cssText='margin-top:14px;font-size:18px;background:#33235e;color:#fff7e8;border:none;border-radius:999px;padding:8px 26px;cursor:pointer';
+    close.onclick=function(){box.parentNode.removeChild(box)};
+    box.appendChild(close);
+    document.body.appendChild(box);
+  }
+  function injectButtons(){
+    var r=root();if(!r||r.querySelector('.magic-coloring-save'))return;
+    var btns=[].slice.call(r.querySelectorAll('button'));
+    var done=null,redo=null;
+    btns.forEach(function(b){
+      var t=b.textContent||'';
+      if(t.indexOf('画好')>=0)done=b;
+      if(t.indexOf('重新画')>=0)redo=b;
+    });
+    if(!done)return;
+    var row=done.parentNode;
+    function mk(label,bg,fn){
+      var b=document.createElement('button');b.type='button';b.textContent=label;
+      b.className='magic-coloring-save candy rounded-full px-6 py-3 text-xl';
+      b.style.cssText='background:'+bg+';color:#fff;border:none;cursor:pointer';
+      b.onclick=fn;row.insertBefore(b,done);return b;
+    }
+    mk('保存作品','#26c6b8',function(){
+      var n=saveNow();
+      toast(n?'保存好啦！下次还能接着画':'先涂几个地方再保存吧');
+    });
+    mk('我的作品','#ab7be8',gallery);
+    if(redo&&!redo._magicSaveHook){
+      redo._magicSaveHook=true;
+      redo.addEventListener('click',function(){
+        var p=pattern();if(!p)return;
+        var o=load();delete o[p];store(o);
+      },true);
+    }
+    if(done&&!done._magicSaveHook){
+      done._magicSaveHook=true;
+      done.addEventListener('click',function(){
+        var n=saveNow();
+        if(n>=4)toast('保存好啦！');
+      },true);
+    }
+  }
+  document.addEventListener('click',function(ev){
+    var s=svg();if(!s)return;
+    var t=ev.target;
+    if(s.contains(t)&&t.getAttribute&&t.getAttribute('data-region')!==null){
+      setTimeout(saveNow,90);
+    }
+  },true);
+  function tick(){
+    var r=root();
+    if(!r){curPattern=null;return}
+    injectButtons();
+    var p=pattern();
+    if(p&&p!==curPattern){curPattern=p;applySaved();setTimeout(applySaved,300)}
+    else applySaved();
+  }
+  try{
+    new MutationObserver(function(){if(!applying)tick()})
+      .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['fill']});
+  }catch(e){}
+  setInterval(tick,900);
+  window.__magicColoringSave={save:saveNow,load:load};
+})();
+</script>
 </body>
 </html>
