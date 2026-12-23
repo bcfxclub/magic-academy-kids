@@ -263,782 +263,12 @@ Error generating stack: `+a.message+`
   else start();
 })();
 </script>
-<style>
-/* 英语大冒险(v13):8单元课程路径,自制美术/文案,旧内核安全CSS(px/vh/媒体查询) */
-#mga-home{margin-top:16px;width:100%;border-radius:28px;background:linear-gradient(135deg,#3b2a8f,#6a3fb5 55%,#ab7be8);box-shadow:0 7px 0 #24165c,0 16px 30px rgba(0,0,0,.35);padding:16px 18px;box-sizing:border-box;color:#fff7e8;display:flex;align-items:center;gap:16px}
-#mga-home .mga-play{flex:none;width:104px;height:104px;border-radius:50%;border:5px solid #ffd93d;background:radial-gradient(circle at 35% 30%,#ffe9a3,#ffb300 70%);box-shadow:0 6px 0 #d9a40a,0 0 34px rgba(255,217,61,.75);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;animation:mgaPulse 1.8s ease-in-out infinite}
-#mga-home .mga-play svg{margin-left:8px}
-@keyframes mgaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-#mga-home .mga-home-main{flex:1;min-width:0;text-align:left}
-#mga-home .mga-home-title{font-size:28px;line-height:1.2;color:#ffd93d}
-#mga-home .mga-home-sub{font-size:17px;line-height:1.45;margin-top:4px;color:#fff7e8}
-#mga-home .mga-home-btns{margin-top:10px;display:flex;flex-wrap:wrap;gap:10px}
-#mga-home button.mga-chip{border:0;border-radius:999px;padding:10px 18px;font-size:17px;cursor:pointer;font-family:inherit;background:#fff7e8;color:#33235e;box-shadow:0 4px 0 #c9b896}
-#mga-home button.mga-chip.alt{background:#ffd93d;box-shadow:0 4px 0 #d9a40a}
-@media (max-height:560px) and (orientation:landscape){#mga-home{padding:10px 14px}#mga-home .mga-play{width:72px;height:72px}#mga-home .mga-home-title{font-size:22px}#mga-home .mga-home-sub{font-size:15px}}
-@media (max-width:480px){#mga-home .mga-play{width:84px;height:84px}#mga-home .mga-home-title{font-size:24px}}
-#mga-root{position:fixed;top:0;right:0;bottom:0;left:0;z-index:66;background:linear-gradient(180deg,#24165c,#1b1440 55%,#150e38);color:#fff7e8;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:inherit}
-#mga-root[hidden]{display:none}
-.mga-wrap{max-width:1040px;margin:0 auto;padding:14px 18px 34px;box-sizing:border-box}
-.mga-top{display:flex;align-items:center;gap:12px}
-.mga-back{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#fff7e8;color:#33235e;font-size:26px;cursor:pointer;box-shadow:0 4px 0 #c9b896;padding:0}
-.mga-h1{font-size:30px;color:#ffd93d;line-height:1.2}
-.mga-sub{font-size:16px;color:#cfc4f5;margin-top:2px;line-height:1.45}
-.mga-dots{margin-left:auto;display:flex;gap:6px;flex:none}
-.mga-dot{width:13px;height:13px;border-radius:50%;background:#4a3a8f}
-.mga-dot.on{background:#ffd93d;box-shadow:0 0 10px rgba(255,217,61,.9)}
-.mga-duo{display:flex;align-items:center;gap:12px;margin-top:14px}
-.mga-duo-face{flex:none;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9f3,#ff8fb8);border:3px solid #ffd93d;display:flex;align-items:center;justify-content:center;font-size:34px}
-.mga-bubble{flex:1;background:#fff7e8;color:#33235e;border-radius:20px;padding:12px 16px;font-size:19px;line-height:1.5;box-shadow:0 5px 0 rgba(0,0,0,.3)}
-.mga-unit{margin-top:18px;border-radius:26px;padding:16px 18px;box-sizing:border-box;background:#fff7e8;color:#33235e;box-shadow:0 6px 0 rgba(0,0,0,.35)}
-.mga-unit.locked{opacity:.55}
-.mga-unit-head{display:flex;align-items:center;gap:12px}
-.mga-unit-ico{flex:none;width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff}
-.mga-unit-name{font-size:24px;line-height:1.2}
-.mga-unit-mission{font-size:15px;color:#6a5aa8;margin-top:2px;line-height:1.45}
-.mga-badge{margin-left:auto;flex:none;font-size:15px;background:#ffd93d;border-radius:999px;padding:6px 12px;color:#7a5200}
-.mga-lessons{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.mga-lesson{flex:1 1 180px;border:0;border-radius:20px;padding:13px 14px;cursor:pointer;font-family:inherit;text-align:left;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3)}
-.mga-lesson:disabled{opacity:.45;cursor:default}
-.mga-lesson .t{font-size:19px;line-height:1.3}
-.mga-lesson .w{font-size:15px;opacity:.92;margin-top:3px;line-height:1.4}
-.mga-lesson .s{font-size:15px;margin-top:5px;color:#ffe9a3}
-.mga-card{margin-top:16px;background:#fff7e8;color:#33235e;border-radius:28px;padding:18px;box-sizing:border-box;box-shadow:0 7px 0 rgba(0,0,0,.35);text-align:center}
-.mga-word-img{width:280px;height:280px;max-width:72vw;max-height:44vh;object-fit:contain;border-radius:24px;background:#fff;margin:0 auto;display:block;cursor:pointer}
-.mga-word-emoji{width:280px;height:280px;max-width:72vw;max-height:44vh;margin:0 auto;border-radius:24px;background:linear-gradient(160deg,#fff,#ffe9f3);display:flex;align-items:center;justify-content:center;font-size:150px;cursor:pointer}
-.mga-word-en{font-size:44px;line-height:1.15;margin-top:10px;color:#33235e;font-weight:700}
-.mga-word-zh{font-size:22px;color:#6a5aa8;margin-top:2px}
-.mga-status{min-height:30px;font-size:19px;color:#c2457a;margin-top:10px;line-height:1.45}
-.mga-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
-.mga-btn{border:0;border-radius:999px;padding:14px 28px;font-size:20px;cursor:pointer;font-family:inherit;background:#ff7bac;color:#fff;box-shadow:0 5px 0 #c2457a}
-.mga-btn.alt{background:#4ecdc4;box-shadow:0 5px 0 #23968e}
-.mga-btn.ghost{background:#fff;color:#6a5aa8;box-shadow:0 5px 0 #c9b896}
-.mga-btn:disabled{opacity:.5}
-.mga-opts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:16px}
-.mga-opt{flex:1 1 200px;max-width:300px;border:4px solid transparent;border-radius:24px;background:#fff;padding:12px;cursor:pointer;font-family:inherit;color:#33235e;box-shadow:0 5px 0 rgba(0,0,0,.25)}
-.mga-opt img{width:100%;height:170px;object-fit:contain;border-radius:16px;display:block}
-.mga-opt .e{height:170px;display:flex;align-items:center;justify-content:center;font-size:104px}
-.mga-opt .en{font-size:24px;font-weight:700;margin-top:6px}
-.mga-opt .zh{font-size:17px;color:#6a5aa8}
-.mga-opt.right{border-color:#66bb6a;background:#e8f7e4}
-.mga-opt.wrong{border-color:#ff8a3d;animation:mgaShake .45s}
-@keyframes mgaShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.mga-sent-en{font-size:38px;line-height:1.3;font-weight:700;color:#33235e;margin-top:8px}
-.mga-sent-zh{font-size:21px;color:#6a5aa8;margin-top:6px}
-.mga-chant-line{font-size:27px;line-height:1.55;padding:8px 12px;border-radius:16px;color:#6a5aa8}
-.mga-chant-line.on{background:#ffe9a3;color:#33235e;transform:scale(1.04)}
-.mga-hands{font-size:64px;line-height:1.2}
-.mga-hands.clap{animation:mgaClap .5s ease-in-out infinite}
-@keyframes mgaClap{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.18) rotate(4deg)}}
-#mga-canvas{width:100%;max-width:520px;height:320px;max-height:46vh;background:#fff;border-radius:24px;touch-action:none;display:block;margin:0 auto;box-shadow:inset 0 0 0 3px #e6dcff}
-.mga-palette{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
-.mga-color{width:48px;height:48px;border-radius:50%;border:4px solid #fff;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
-.mga-color.on{border-color:#33235e;transform:scale(1.14)}
-.mga-stars{font-size:54px;letter-spacing:8px;color:#ffd93d;text-shadow:0 3px 0 #d9a40a}
-.mga-sum-list{text-align:left;max-width:560px;margin:14px auto 0;font-size:19px;line-height:1.75;color:#33235e}
-.mga-sum-list b{color:#c2457a}
-.mga-celebrate{font-size:76px;line-height:1.25;animation:mgaPulse 1s ease-in-out infinite}
-.mga-rec-dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:#ff5252;vertical-align:middle;margin-right:8px;animation:mgaPulse .7s ease-in-out infinite}
-@media (orientation:landscape) and (max-height:560px){
- .mga-wrap{padding:8px 14px 20px}.mga-h1{font-size:23px}.mga-duo{margin-top:8px}
- .mga-duo-face{width:46px;height:46px;font-size:25px}.mga-bubble{font-size:16px;padding:8px 12px}
- .mga-card{margin-top:10px;padding:12px}.mga-word-img,.mga-word-emoji{width:190px;height:190px;max-height:38vh;font-size:104px}
- .mga-word-en{font-size:32px}.mga-opt img,.mga-opt .e{height:104px;font-size:70px}
- .mga-sent-en{font-size:29px}.mga-chant-line{font-size:21px;padding:4px 10px}
- #mga-canvas{height:210px}.mga-btn{padding:10px 22px;font-size:18px}
- .mga-unit{margin-top:12px;padding:12px 14px}.mga-lesson{flex-basis:150px;padding:10px 12px}
-}
-</style>
-<script>
-/* 英语大冒险(v13):对齐阳阳英语总动员公开结构——8大主题单元顺序解锁、每单元隐藏任务、
-   每课3核心词+3句+儿歌chant+简笔画涂色+小测验+课后小结、首页大播放键今日课程。
-   素材/文案/声音自制:已有主题复用本app词库原图原音,新主题emoji+语音合成,不搬原包。 */
-(function(){
-"use strict";
-var KEY="magic-academy-english-v1";
-var UNITS=[
- {name:"动物王国",en:"Animal Kingdom",ico:"🦁",color:"#66bb6a",edge:"#2e7d32",mission:"集齐4节课的魔法徽章，唤醒动物城堡的守卫！",theme:"animals",sent:"like",
-  lessons:[["cat","dog","rabbit"],["bird","fish","duck"],["pig","cow","chicken"],["lion","elephant","panda"]]},
- {name:"水果派对",en:"Fruit Party",ico:"🍎",color:"#ff7bac",edge:"#c2457a",mission:"学会水果单词，收集水果魔法星开派对！",theme:"fruits",sent:"like",
-  lessons:[["apple","banana","orange"],["grapes","strawberry","watermelon"],["pear","peach","cherry"],["mango","pineapple","lemon"]]},
- {name:"交通工具",en:"Vehicles",ico:"🚗",color:"#ff8a3d",edge:"#c85a10",mission:"认识交通工具，组装星光小火车出发！",theme:"transport",sent:"see",
-  lessons:[["car","bus","bike"],["train","airplane","boat"],["truck","taxi","rocket"],["firetruck","ambulance","police"]]},
- {name:"我的家",en:"My Family",ico:"🏠",color:"#ab7be8",edge:"#6a3fb5",mission:"认识家人和家里宝贝，点亮小家的魔法灯！",sent:"love",
-  lessons:[
-   [{id:"mom",zh:"妈妈",en:"mom",emoji:"👩"},{id:"dad",zh:"爸爸",en:"dad",emoji:"👨"},{id:"baby",zh:"小宝宝",en:"baby",emoji:"👶"}],
-   [{id:"grandma",zh:"奶奶",en:"grandma",emoji:"👵"},{id:"grandpa",zh:"爷爷",en:"grandpa",emoji:"👴"},{id:"sister",zh:"姐姐",en:"sister",emoji:"👧"}],
-   [{id:"brother",zh:"哥哥",en:"brother",emoji:"👦"},{id:"home",zh:"家",en:"home",emoji:"🏠"},{id:"door",zh:"门",en:"door",emoji:"🚪"}],
-   [{id:"bed",zh:"小床",en:"bed",emoji:"🛏"},{id:"chair",zh:"椅子",en:"chair",emoji:"🪑"},{id:"lamp",zh:"台灯",en:"lamp",emoji:"💡"}]]},
- {name:"植物蔬菜",en:"Plants and Vegetables",ico:"🌻",color:"#4ecdc4",edge:"#23968e",mission:"认识植物蔬菜，让魔法花园开满花！",sent:"see",
-  lessons:[
-   [{id:"tree",zh:"大树",en:"tree",emoji:"🌳"},{id:"flower",zh:"小花",en:"flower",emoji:"🌸"},{id:"grass",zh:"小草",en:"grass",emoji:"🌿"}],
-   [{id:"carrot",zh:"胡萝卜",en:"carrot",emoji:"🥕"},{id:"tomato",zh:"西红柿",en:"tomato",emoji:"🍅"},{id:"potato",zh:"土豆",en:"potato",emoji:"🥔"}],
-   [{id:"corn",zh:"玉米",en:"corn",emoji:"🌽"},{id:"pumpkin",zh:"南瓜",en:"pumpkin",emoji:"🎃"},{id:"cabbage",zh:"白菜",en:"cabbage",emoji:"🥬"}],
-   [{id:"leaf",zh:"树叶",en:"leaf",emoji:"🍃"},{id:"seed",zh:"种子",en:"seed",emoji:"🌱"},{id:"mushroom",zh:"蘑菇",en:"mushroom",emoji:"🍄"}]]},
- {name:"职业",en:"Jobs",ico:"🏫",color:"#5eb1ff",edge:"#2f6fc4",mission:"认识各种职业，集齐职业小队徽章！",sent:"job",
-  lessons:[
-   [{id:"doctor",zh:"医生",en:"doctor",emoji:"🩺"},{id:"teacher",zh:"老师",en:"teacher",emoji:"📚"},{id:"farmer",zh:"农民",en:"farmer",emoji:"🌾"}],
-   [{id:"officer",zh:"警察",en:"police officer",emoji:"👮"},{id:"firefighter",zh:"消防员",en:"firefighter",emoji:"🚒"},{id:"cook",zh:"厨师",en:"cook",emoji:"🍳"}],
-   [{id:"driver",zh:"司机",en:"driver",emoji:"🚌"},{id:"singer",zh:"歌手",en:"singer",emoji:"🎤"},{id:"dancer",zh:"舞蹈家",en:"dancer",emoji:"💃"}],
-   [{id:"painter",zh:"画家",en:"painter",emoji:"🎨"},{id:"scientist",zh:"科学家",en:"scientist",emoji:"🔬"},{id:"astronaut",zh:"宇航员",en:"astronaut",emoji:"🚀"}]]},
- {name:"身体部位",en:"My Body",ico:"✋",color:"#26a69a",edge:"#147d73",mission:"认识身体部位，完成身体律动舞！",theme:"body",sent:"touch",
-  lessons:[["eyes","nose","mouth"],["ears","hair","face"],["hands","feet","arms"],["legs","belly","teeth"]]},
- {name:"天气自然",en:"Weather",ico:"🌈",color:"#7e57c2",edge:"#512da8",mission:"认识天气，召唤彩虹天气桥！",theme:"weather",sent:"look",
-  lessons:[["w-sun","w-moon","w-star"],["w-cloud","w-rain","w-rainbow"],["w-snow","w-snowflake","w-wind"],["w-thunder","w-lightning","w-fog"]]}
-];
-var PRAISE=["太棒啦","真厉害","好聪明","你真棒","太好听啦"];
-var root=null,depth=0,pushed=false,cur=null,timers=[],audioCtx=null,homeEl=null,homeSig="";
-function $(s,r){return (r||document).querySelector(s);}
-function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function childName(){try{return (localStorage.getItem("magic-academy-child-name")||"").trim()||"小魔法师";}catch(e){return "小魔法师";}}
-function loadProg(){try{var p=JSON.parse(localStorage.getItem(KEY)||"{}");if(!p||typeof p!=="object")p={};if(!p.done)p.done={};if(!p.badges)p.badges=[];return p;}catch(e){return {done:{},badges:[]};}}
-function saveProg(p){try{localStorage.setItem(KEY,JSON.stringify(p));}catch(e){}}
-function lessonDone(u,l){return !!loadProg().done[(u+1)+"-"+(l+1)];}
-function unitDone(u){for(var l=0;l<4;l++)if(!lessonDone(u,l))return false;return true;}
-function unitUnlocked(u){return u===0||unitDone(u-1);}
-function lessonUnlocked(u,l){return unitUnlocked(u)&&(l===0||lessonDone(u,l-1));}
-function nextLesson(){for(var u=0;u<8;u++)for(var l=0;l<4;l++)if(!lessonDone(u,l))return {u:u,l:l};return null;}
-function wordOf(unit,item){
-  if(typeof item==="object")return item;
-  var themes=window.__magicThemes||[];
-  for(var i=0;i<themes.length;i++)if(themes[i].id===unit.theme){
-    var ws=themes[i].words||[];
-    for(var j=0;j<ws.length;j++)if(ws[j].id===item)return ws[j];
-  }
-  return {id:item,zh:item,en:item,emoji:"⭐"};
-}
-function lessonWords(u,l){return UNITS[u].lessons[l].map(function(it){return wordOf(UNITS[u],it);});}
-function article(en){return /^[aeiou]/i.test(en)?"an":"a";}
-function sentence(unit,w){
-  var en=w.en,zh=w.zh;
-  if(unit.sent==="touch")return {en:"Touch your "+en+".",zh:"摸摸你的"+zh+"。"};
-  if(unit.sent==="look")return {en:"Look at the "+en+".",zh:"看一看"+zh+"。"};
-  if(unit.sent==="love"){
-    if(en==="home"||en==="door"||en==="bed"||en==="chair"||en==="lamp")
-      return {en:"This is my "+en+".",zh:"这是我的"+zh+"。"};
-    return {en:"I love my "+en+".",zh:"我爱我的"+zh+"。"};
-  }
-  if(unit.sent==="job")return {en:"I want to be "+article(en)+" "+en+".",zh:"我想当"+zh+"。"};
-  if(unit.sent==="see")return {en:"I see "+article(en)+" "+en+".",zh:"我看见"+zh+"。"};
-  return {en:"I like the "+en+".",zh:"我喜欢"+zh+"。"};
-}
-function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t;}
-function clearTimers(){timers.forEach(function(t){clearTimeout(t);});timers=[];}
-function tone(f,delay,dur,vol){if(!audioCtx)return;var t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+.05);}
-function sound(kind){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){return;}
-  if(kind==="pop")tone(660,0,.15,.12);
-  else if(kind==="boop")tone(240,0,.22,.08);
-  else if(kind==="chime")[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,i*.09,.5,.16);});
-  else if(kind==="fanfare")[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5].forEach(function(f,i){tone(f,i*.13,.6,.16);});
-  else if(kind==="clap"){tone(180,0,.07,.2);tone(1200,0,.05,.1);}
-}
-var speakGen=0;
-function stopSpeak(){speakGen++;try{if(window.MagicNative&&window.MagicNative.stopSpeaking)window.MagicNative.stopSpeaking();}catch(e){}
-  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
-  try{if(window.__magicStopAudio)window.__magicStopAudio();}catch(e){}}
-function speakZh(text,done){
-  stopSpeak();var myGen=speakGen,finished=false;
-  function fin(){if(!finished){finished=true;if(done)done();}}
-  var est=Math.max(1600,text.length*340);
-  later(fin,est+2500);
-  try{var nat=window.MagicNative;
-    if(nat&&typeof nat.speak==="function"){nat.speak(text);later(fin,est);return;}
-  }catch(e){}
-  try{var sd=window.speechSynthesis;
-    if(sd&&typeof SpeechSynthesisUtterance!=="undefined"){
-      var say=function(){if(myGen!==speakGen)return;var vs=sd.getVoices().filter(function(x){return /^zh/i.test(x.lang);});
-        var vc=vs.filter(function(x){return /female|woman|girl|xiaoxiao|xiaoyi|xiaohan|ting|mei|yao|hui|sin-ji/i.test(x.name);})[0]||vs[0];
-        var ut=new SpeechSynthesisUtterance(text);ut.lang="zh-CN";ut.rate=.92;ut.pitch=1.15;
-        if(vc)ut.voice=vc;ut.onend=fin;ut.onerror=fin;sd.speak(ut);};
-      if(sd.getVoices().length)say();else{sd.onvoiceschanged=function(){sd.onvoiceschanged=null;say();};later(say,600);}
-      return;
-    }
-  }catch(e){}
-  later(fin,900);
-}
-function speakEn(text,done){
-  var finished=false;
-  function fin(){if(!finished){finished=true;if(done)done();}}
-  var est=Math.max(1300,text.length*150);
-  later(fin,est+2500);
-  try{var sd=window.speechSynthesis;
-    if(sd&&typeof SpeechSynthesisUtterance!=="undefined"){
-      var vs=sd.getVoices().filter(function(x){return /^en/i.test(x.lang);});
-      if(vs.length||!window.MagicNative){
-        stopSpeak();
-        var vc=vs.filter(function(x){return /female|woman|girl|samantha|zira|aria|jenny/i.test(x.name);})[0]||vs[0];
-        var ut=new SpeechSynthesisUtterance(text);ut.lang="en-US";ut.rate=.82;ut.pitch=1.1;
-        if(vc)ut.voice=vc;ut.onend=fin;ut.onerror=fin;sd.speak(ut);later(fin,est+900);return;
-      }
-    }
-  }catch(e){}
-  try{var nat=window.MagicNative;
-    if(nat&&typeof nat.speak==="function"){stopSpeak();nat.speak(text);later(fin,est);return;}
-  }catch(e){}
-  later(fin,900);
-}
-var curAudio=null;
-function playWord(w,done){
-  if(w&&w.audio){
-    try{
-      if(curAudio){curAudio.pause();}
-      stopSpeak();
-      var finishedC=false;
-      function finC(){if(!finishedC){finishedC=true;if(done)done();}}
-      if(window.__magicPlayAudio&&window.__magicPlayAudio(w.audio,finC)){later(finC,5200);return;}
-      curAudio=new Audio(w.audio);
-      var finished=false;
-      function fin(){if(!finished){finished=true;if(done)done();}}
-      curAudio.onended=fin;curAudio.onerror=function(){speakEn(w.en,fin);};
-      var p=curAudio.play();
-      if(p&&p.catch)p.catch(function(){speakEn(w.en,fin);});
-      later(fin,5200);
-      return;
-    }catch(e){}
-  }
-  speakEn(w.en,done);
-}
-/* 跟读全自动:念完自动录,静音自动停,自动回放,表扬后继续。无麦克风也不卡住。 */
-function followRead(statusEl,done){
-  var finished=false;
-  function fin(){if(!finished){finished=true;if(done)done();}}
-  function praise(){
-    if(statusEl)statusEl.innerHTML="⭐ "+esc(childName())+"，"+PRAISE[Math.floor(Math.random()*PRAISE.length)]+"！";
-    sound("chime");
-    speakZh(childName()+"，"+PRAISE[Math.floor(Math.random()*PRAISE.length)]+"！",function(){later(fin,350);});
-    later(fin,3400);
-  }
-  function playback(url){
-    if(statusEl)statusEl.innerHTML="🔊 听听"+esc(childName())+"自己的声音！";
-    try{var a=new Audio(url);a.onended=function(){later(praise,250);};
-      var p=a.play();if(p&&p.catch)p.catch(function(){later(praise,250);});
-      later(praise,5200);
-    }catch(e){later(praise,300);}
-  }
-  function noMic(){
-    if(statusEl)statusEl.innerHTML="🎤 大声跟朵朵念一遍吧！";
-    later(praise,2600);
-  }
-  if(statusEl)statusEl.innerHTML="<span class='mga-rec-dot'></span>朵朵在听，"+esc(childName())+"大声念吧！";
-  var nat=window.MagicNative;
-  if(nat&&typeof nat.startRecording==="function"){
-    var prevRec=window.onMagicNativeRecording,prevErr=window.onMagicNativeRecordingError,prevLvl=window.onMagicNativeRecordingLevel;
-    var heard=false,quietSince=0,stopped=false,startAt=Date.now();
-    function cleanup(){window.onMagicNativeRecording=prevRec;window.onMagicNativeRecordingError=prevErr;window.onMagicNativeRecordingLevel=prevLvl;}
-    function stop(){if(stopped)return;stopped=true;try{nat.stopRecording();}catch(e){cleanup();noMic();}}
-    window.onMagicNativeRecordingLevel=function(level){
-      if(level>0.06){heard=true;quietSince=0;}
-      else if(heard){if(!quietSince)quietSince=Date.now();else if(Date.now()-quietSince>1100)stop();}
-    };
-    window.onMagicNativeRecording=function(url){cleanup();playback(url);};
-    window.onMagicNativeRecordingError=function(){cleanup();noMic();};
-    try{nat.startRecording();}catch(e){cleanup();noMic();return;}
-    later(function(){if(!stopped){if(heard||Date.now()-startAt>0)stop();}},6500);
-    later(function(){if(!finished&&stopped){cleanup();}},12000);
-    return;
-  }
-  try{
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){noMic();return;}
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-      var chunks=[],rec;
-      try{rec=new MediaRecorder(stream);}catch(e){stream.getTracks().forEach(function(t){t.stop();});noMic();return;}
-      var heard=false,quietSince=0,stopped=false;
-      var analyser=null,ctx=null;
-      try{ctx=new (window.AudioContext||window.webkitAudioContext)();
-        var src=ctx.createMediaStreamSource(stream);analyser=ctx.createAnalyser();analyser.fftSize=512;src.connect(analyser);}catch(e){}
-      var data=new Uint8Array(analyser?analyser.frequencyBinCount:0);
-      var iv=setInterval(function(){
-        if(!analyser||stopped)return;
-        analyser.getByteTimeDomainData(data);
-        var peak=0;for(var i=0;i<data.length;i++){var v=Math.abs(data[i]-128)/128;if(v>peak)peak=v;}
-        if(peak>0.08){heard=true;quietSince=0;}
-        else if(heard){if(!quietSince)quietSince=Date.now();else if(Date.now()-quietSince>1100)stop();}
-      },120);
-      function stop(){if(stopped)return;stopped=true;clearInterval(iv);try{rec.stop();}catch(e){}}
-      rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
-      rec.onstop=function(){
-        stream.getTracks().forEach(function(t){t.stop();});
-        if(ctx)try{ctx.close();}catch(e){}
-        if(chunks.length)playback(URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||"audio/webm"})));
-        else noMic();
-      };
-      rec.start();
-      later(stop,6500);
-    }).catch(function(){noMic();});
-  }catch(e){noMic();}
-}
-function recordStars(u,l,stars){
-  try{
-    var rows=JSON.parse(localStorage.getItem("magic-academy-progress-v1")||"[]");
-    if(!Array.isArray(rows))rows=[];
-    var id="english-"+(u+1)+"-"+(l+1),row=null,now=new Date().toISOString();
-    rows.forEach(function(r){if(r.theme===id)row=r;});
-    if(row){row.bestStars=Math.max(row.bestStars||0,stars);row.totalStars=(row.totalStars||0)+stars;row.plays=(row.plays||0)+1;row.updatedAt=now;}
-    else rows.push({theme:id,bestStars:stars,totalStars:stars,plays:1,updatedAt:now});
-    localStorage.setItem("magic-academy-progress-v1",JSON.stringify(rows));
-    window.dispatchEvent(new Event("focus"));
-  }catch(e){}
-}
-function ensureRoot(){
-  if(root)return root;
-  root=document.createElement("div");root.id="mga-root";root.hidden=true;
-  document.body.appendChild(root);
-  return root;
-}
-function pushState(d){depth=d;try{history.pushState({mga:d},"");pushed=true;}catch(e){pushed=false;}}
-function closeOverlay(){
-  clearTimers();stopSpeak();cur=null;depth=0;
-  if(root){root.hidden=true;root.innerHTML="";}
-  document.body.style.overflow="";
-  refreshHome();
-}
-function goBack(){
-  if(pushed&&depth>0){history.back();return;}
-  if(depth===2){depth=1;showMap();return;}
-  closeOverlay();
-}
-window.addEventListener("popstate",function(e){
-  var target=e.state&&e.state.mga?e.state.mga:0;
-  if(depth===0&&target===0)return;
-  if(target===0){closeOverlay();return;}
-  if(target===1){depth=1;stopSpeak();clearTimers();showMap();}
-});
-function topBar(title,sub,step,total){
-  var dots="";
-  if(total){for(var i=0;i<total;i++)dots+="<span class='mga-dot"+(i<=step?" on":"")+"'></span>";}
-  return "<div class='mga-top'><button type='button' class='mga-back' data-act='back' aria-label='返回'>‹</button>"+
-    "<div><div class='mga-h1'>"+esc(title)+"</div><div class='mga-sub'>"+esc(sub)+"</div></div>"+
-    (total?"<div class='mga-dots'>"+dots+"</div>":"")+"</div>";
-}
-function duoSay(text){
-  return "<div class='mga-duo'><div class='mga-duo-face' aria-hidden='true'>🧚</div>"+
-    "<div class='mga-bubble'>"+esc(text)+"</div></div>";
-}
-function bindBack(){
-  var b=$("[data-act='back']",root);
-  if(b)b.addEventListener("click",function(){sound("pop");stopSpeak();goBack();});
-}
-function wordVisual(w,cls){
-  if(w.img)return "<img class='"+(cls||"mga-word-img")+"' src='"+w.img+"' alt='"+esc(w.zh)+" "+esc(w.en)+"'>";
-  return "<div class='"+(cls==="mga-opt-img"?"e":"mga-word-emoji")+"' aria-hidden='true'>"+(w.emoji||"⭐")+"</div>";
-}
-function showMap(){
-  ensureRoot();root.hidden=false;document.body.style.overflow="hidden";
-  clearTimers();stopSpeak();cur=null;
-  var prog=loadProg(),next=nextLesson();
-  var html="<div class='mga-wrap'>"+topBar("英语大冒险 English Adventure","8大主题单元 · 每课3个单词 · 完成单元拿魔法徽章")+
-    duoSay(childName()+"，我们一起去英语大冒险吧！一关一关往前走，每个单元都有隐藏任务哦！");
-  UNITS.forEach(function(unit,u){
-    var unlocked=unitUnlocked(u),done=unitDone(u),badge=prog.badges.indexOf(u+1)>=0;
-    html+="<section class='mga-unit"+(unlocked?"":" locked")+"'><div class='mga-unit-head'>"+
-      "<div class='mga-unit-ico' style='background:"+unit.color+"'>"+unit.ico+"</div>"+
-      "<div><div class='mga-unit-name'>第"+(u+1)+"单元 · "+esc(unit.name)+" <span style='color:#6a5aa8;font-size:17px'>"+esc(unit.en)+"</span></div>"+
-      "<div class='mga-unit-mission'>隐藏任务："+esc(unit.mission)+"</div></div>"+
-      (badge?"<span class='mga-badge'>🏅 徽章已拿到</span>":(unlocked?"":"<span class='mga-badge'>🔒 先完成上一单元</span>"))+
-      "</div><div class='mga-lessons'>";
-    for(var l=0;l<4;l++){
-      var words=lessonWords(u,l),ld=lessonDone(u,l),lu=lessonUnlocked(u,l);
-      html+="<button type='button' class='mga-lesson' data-u='"+u+"' data-l='"+l+"' "+(lu?"":"disabled")+
-        " style='background:linear-gradient(135deg,"+unit.color+","+unit.edge+")' aria-label='第"+(u+1)+"单元第"+(l+1)+"课 "+esc(words.map(function(w){return w.en;}).join(" "))+"'>"+
-        "<div class='t'>第"+(l+1)+"课"+(ld?" ✅":"")+"</div>"+
-        "<div class='w'>"+words.map(function(w){return esc(w.en)+" "+esc(w.zh);}).join(" · ")+"</div>"+
-        "<div class='s'>"+(ld?"⭐⭐⭐ 已完成":(lu?"▶ 开始上课":"🔒 还没解锁"))+"</div></button>";
-    }
-    html+="</div></section>";
-  });
-  html+="<div class='mga-row'><button type='button' class='mga-btn alt' data-act='today'>▶ 今日课程"+(next?"：第"+(next.u+1)+"单元第"+(next.l+1)+"课":"（全部完成啦）")+"</button></div></div>";
-  root.innerHTML=html;root.scrollTop=0;
-  bindBack();
-  Array.prototype.forEach.call(root.querySelectorAll(".mga-lesson"),function(btn){
-    btn.addEventListener("click",function(){
-      sound("pop");
-      startLesson(parseInt(btn.getAttribute("data-u"),10),parseInt(btn.getAttribute("data-l"),10),true);
-    });
-  });
-  var today=$("[data-act='today']",root);
-  if(today)today.addEventListener("click",function(){sound("pop");var n=nextLesson();if(n)startLesson(n.u,n.l,true);else speakZh(childName()+"，8个单元全部完成啦，你太厉害啦！");});
-}
-function openMap(){ensureRoot();if(depth===0)pushState(1);else depth=1;showMap();}
-var STEPS=["开场","学单词","听音选图","学句子","儿歌","画一画","小测验","课后小结"];
-function startLesson(u,l,push,step){
-  ensureRoot();root.hidden=false;document.body.style.overflow="hidden";
-  if(push)pushState(2);else depth=2;
-  cur={u:u,l:l,unit:UNITS[u],words:lessonWords(u,l),step:(step||0),idx:0,quizRight:0,recorded:false,badgeNew:false};
-  renderStep();
-}
-function lessonHead(){
-  return topBar("第"+(cur.u+1)+"单元 · "+cur.unit.name,"第"+(cur.l+1)+"课 · "+STEPS[cur.step]+" · "+cur.words.map(function(w){return w.en;}).join(" / "),cur.step,STEPS.length);
-}
-function skipBtn(label){
-  return "<button type='button' class='mga-btn ghost' data-act='skip'>"+(label||"跳过这一步 ›")+"</button>";
-}
-function bindSkip(fn){
-  var b=$("[data-act='skip']",root);
-  if(b)b.addEventListener("click",function(){sound("pop");stopSpeak();clearTimers();fn();});
-}
-function nextStep(){cur.step++;cur.idx=0;renderStep();}
-function renderStep(){
-  clearTimers();stopSpeak();
-  if(cur.step===0)stepIntro();
-  else if(cur.step===1)stepLearn();
-  else if(cur.step===2)stepListen(false);
-  else if(cur.step===3)stepSentence();
-  else if(cur.step===4)stepChant();
-  else if(cur.step===5)stepDraw();
-  else if(cur.step===6)stepListen(true);
-  else stepSummary();
-  root.scrollTop=0;
-}
-function stepIntro(){
-  var name=childName();
-  root.innerHTML="<div class='mga-wrap'>"+lessonHead()+
-    duoSay(name+"，今天我们来到「"+cur.unit.name+"」！隐藏任务："+cur.unit.mission+"先学3个新单词吧！")+
-    "<div class='mga-card'><div style='font-size:64px'>"+cur.unit.ico+"</div>"+
-    "<div class='mga-sent-en'>"+esc(cur.unit.en)+"</div>"+
-    "<div class='mga-sum-list'>"+cur.words.map(function(w){return "⭐ <b>"+esc(w.en)+"</b> "+esc(w.zh);}).join("<br>")+"</div>"+
-    "<div class='mga-row'><button type='button' class='mga-btn' data-act='go'>▶ 开始上课</button>"+skipBtn("跳过开场 ›")+"</div></div></div>";
-  bindBack();
-  $("[data-act='go']",root).addEventListener("click",function(){sound("pop");nextStep();});
-  bindSkip(nextStep);
-  later(function(){speakZh(name+"，今天我们来到"+cur.unit.name+"！隐藏任务是："+cur.unit.mission+"先学3个新单词吧！");},350);
-}
-function stepLearn(){
-  var w=cur.words[cur.idx],name=childName();
-  root.innerHTML="<div class='mga-wrap'>"+lessonHead()+
-    duoSay(name+"，听一听，点一点图片，再大声跟朵朵念！（"+(cur.idx+1)+"/3）")+
-    "<div class='mga-card'><div data-act='pic'>"+wordVisual(w)+"</div>"+
-    "<div class='mga-word-en'>"+esc(w.en)+"</div><div class='mga-word-zh'>"+esc(w.zh)+"</div>"+
-    "<div class='mga-status' id='mga-status'>🔊 听朵朵念："+esc(w.en)+"</div>"+
-    "<div class='mga-row'><button type='button' class='mga-btn alt' data-act='again'>🔊 再听一次</button>"+skipBtn("跳过跟读 ›")+"</div></div></div>";
-  bindBack();
-  var status=$("#mga-status",root),advanced=false;
-  function advance(){if(advanced)return;advanced=true;
-    if(cur.idx<2){cur.idx++;stepLearn();}else nextStep();}
-  function playThenRead(){
-    playWord(w,function(){
-      if(advanced)return;
-      later(function(){if(!advanced)followRead(status,advance);},450);
-    });
-  }
-  $("[data-act='pic']",root).addEventListener("click",function(){sound("pop");playWord(w);});
-  $("[data-act='again']",root).addEventListener("click",function(){sound("pop");playWord(w);});
-  bindSkip(advance);
-  later(playThenRead,500);
-}
-function shuffled(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function stepListen(isQuiz){
-  var order=isQuiz?shuffled([0,1,2]):[0,1,2];
-  var round=0,right=0;
-  function renderRound(){
-    clearTimers();stopSpeak();
-    var target=cur.words[order[round]],opts=shuffled(cur.words),name=childName();
-    root.innerHTML="<div class='mga-wrap'>"+lessonHead()+
-      duoSay(isQuiz?name+"，小测验来啦！听一听，点出正确的图片！（"+(round+1)+"/3）"
-                    :name+"，听音选图！朵朵念哪个，你就点哪个！（"+(round+1)+"/3）")+
-      "<div class='mga-card'><div class='mga-status' id='mga-status'>🔊 听一听，是哪个呢？</div>"+
-      "<div class='mga-opts'>"+opts.map(function(w){
-        return "<button type='button' class='mga-opt' data-id='"+esc(w.id)+"' aria-label='"+esc(w.en)+" "+esc(w.zh)+"'>"+
-          wordVisual(w,"mga-opt-img")+"<div class='en'>"+esc(w.en)+"</div><div class='zh'>"+esc(w.zh)+"</div></button>";
-      }).join("")+"</div>"+
-      "<div class='mga-row'><button type='button' class='mga-btn alt' data-act='again'>🔊 再听一次</button>"+
-      (isQuiz?"<button type='button' class='mga-btn ghost' data-act='battle'>👪 亲子对战</button>":"")+
-      skipBtn("跳过 ›")+"</div></div></div>";
-    bindBack();
-    var status=$("#mga-status",root),doneRound=false,wrongs=0;
-    function ask(){playWord(target);}
-    later(ask,550);
-    $("[data-act='again']",root).addEventListener("click",function(){sound("pop");ask();});
-    var battle=$("[data-act='battle']",root);
-    if(battle)battle.addEventListener("click",function(){
-      sound("pop");closeOverlay();
-      later(function(){
-        var btns=document.querySelectorAll("button");
-        for(var i=0;i<btns.length;i++){
-          var lab=btns[i].getAttribute("aria-label")||"";
-          if(lab.indexOf("亲子对战")===0){btns[i].scrollIntoView();btns[i].click();break;}
-        }
-      },350);
-    });
-    bindSkip(function(){if(round<2){round++;renderRound();}else nextStep();});
-    Array.prototype.forEach.call(root.querySelectorAll(".mga-opt"),function(btn){
-      btn.addEventListener("click",function(){
-        if(doneRound)return;
-        if(btn.getAttribute("data-id")===target.id){
-          doneRound=true;right++;btn.classList.add("right");sound("chime");
-          status.innerHTML="⭐ 对啦！"+esc(target.en)+" "+esc(target.zh)+"！";
-          speakZh(childName()+"，对啦！",function(){});
-          later(function(){if(round<2){round++;renderRound();}else{cur.quizRight=right;nextStep();}},1500);
-        }else{
-          wrongs++;btn.classList.add("wrong");sound("boop");
-          status.innerHTML=wrongs>=2?"💡 提示：闪闪发光的那个在招手，听一听 "+esc(target.en)+"！":"没关系，再听一次，慢慢选！";
-          if(wrongs>=2){
-            Array.prototype.forEach.call(root.querySelectorAll(".mga-opt"),function(b){
-              if(b.getAttribute("data-id")===target.id)b.style.borderColor="#ffd93d";
-            });
-          }
-          later(ask,700);
-        }
-      });
-    });
-  }
-  renderRound();
-}
-function stepSentence(){
-  var w=cur.words[cur.idx],s=sentence(cur.unit,w),name=childName();
-  root.innerHTML="<div class='mga-wrap'>"+lessonHead()+
-    duoSay(name+"，学一句英语句子，听完大声跟朵朵念！（"+(cur.idx+1)+"/3）")+
-    "<div class='mga-card'><div data-act='pic'>"+wordVisual(w)+"</div>"+
-    "<div class='mga-sent-en'>"+esc(s.en)+"</div><div class='mga-sent-zh'>"+esc(s.zh)+"</div>"+
-    "<div class='mga-status' id='mga-status'>🔊 听朵朵念句子</div>"+
-    "<div class='mga-row'><button type='button' class='mga-btn alt' data-act='again'>🔊 再听一次</button>"+skipBtn("跳过跟读 ›")+"</div></div></div>";
-  bindBack();
-  var status=$("#mga-status",root),advanced=false;
-  function advance(){if(advanced)return;advanced=true;
-    if(cur.idx<2){cur.idx++;stepSentence();}else nextStep();}
-  function playThenRead(){
-    speakEn(s.en,function(){if(!advanced)later(function(){if(!advanced)followRead(status,advance);},450);});
-  }
-  $("[data-act='pic']",root).addEventListener("click",function(){sound("pop");speakEn(s.en);});
-  $("[data-act='again']",root).addEventListener("click",function(){sound("pop");speakEn(s.en);});
-  bindSkip(advance);
-  later(playThenRead,550);
-}
-function stepChant(){
-  var lines=cur.words.map(function(w){
-    var cap=w.en.charAt(0).toUpperCase()+w.en.slice(1);
-    return {en:cap+", "+w.en+", "+sentence(cur.unit,w).en,zh:w.zh};
-  });
-  lines.push({en:"Clap, clap, hooray!",zh:"拍拍手，太棒啦！"});
-  root.innerHTML="<div class='mga-wrap'>"+lessonHead()+
-    duoSay(childName()+"，儿歌时间！跟着节奏拍拍手，一起念！")+
-    "<div class='mga-card'><div class='mga-hands' id='mga-hands'>👏</div>"+
-    lines.map(function(ln,i){return "<div class='mga-chant-line' data-line='"+i+"'>"+esc(ln.en)+" <span style='font-size:17px'>"+esc(ln.zh)+"</span></div>";}).join("")+
-    "<div class='mga-row'><button type='button' class='mga-btn alt' data-act='again'>🔊 再唱一次</button>"+
-    "<button type='button' class='mga-btn' data-act='go'>唱完啦 ›</button>"+skipBtn("跳过儿歌 ›")+"</div></div></div>";
-  bindBack();
-  var playing=false;
-  function play(){
-    if(playing)return;playing=true;
-    var hands=$("#mga-hands",root);if(hands)hands.classList.add("clap");
-    var i=0;
-    function nextLine(){
-      Array.prototype.forEach.call(root.querySelectorAll(".mga-chant-line"),function(el,idx){
-        el.classList.toggle("on",idx===i);
-      });
-      if(i>=lines.length){playing=false;if(hands)hands.classList.remove("clap");sound("chime");return;}
-      sound("clap");
-      var ln=lines[i];i++;
-      speakEn(ln.en,function(){later(nextLine,420);});
-    }
-    nextLine();
-  }
-  $("[data-act='again']",root).addEventListener("click",function(){sound("pop");playing=false;play();});
-  $("[data-act='go']",root).addEventListener("click",function(){sound("pop");stopSpeak();nextStep();});
-  bindSkip(nextStep);
-  later(play,650);
-}
-
-var MGA_COLORS=[
-  {c:"#ff5252",zh:"红色",en:"red"},{c:"#ff8a3d",zh:"橙色",en:"orange"},
-  {c:"#ffd93d",zh:"黄色",en:"yellow"},{c:"#66bb6a",zh:"绿色",en:"green"},
-  {c:"#42a5f5",zh:"蓝色",en:"blue"},{c:"#ab7be8",zh:"紫色",en:"purple"},
-  {c:"#ff7bac",zh:"粉色",en:"pink"},{c:"#33235e",zh:"深紫色",en:"dark purple"}
-];
-function playColorVoice(zh,en){
-  var audio=null,p=window.__magicPalette||[];
-  for(var i=0;i<p.length;i++){if(p[i].name===zh&&p[i].audio){audio=p[i].audio;break;}}
-  if(!audio&&en==="dark purple")audio=window.__magicDarkPurpleAudio;
-  if(!audio)return false;
-  stopSpeak();
-  if(window.__magicPlayAudio&&window.__magicPlayAudio(audio))return true;
-  try{
-    if(curAudio)curAudio.pause();
-    curAudio=new Audio(audio);
-    var pr=curAudio.play();
-    if(pr&&pr.catch)pr.catch(function(){});
-    return true;
-  }catch(e){return false;}
-}
-function stepDraw(){
-  var w=cur.words[0];
-  root.innerHTML="<div class='mga-wrap'>"+lessonHead()+
-    duoSay(childName()+"，画一画时间！给「"+w.zh+" "+w.en+"」涂上漂亮的颜色吧！")+
-    "<div class='mga-card'><canvas id='mga-canvas' width='520' height='320' aria-label='涂色画布'></canvas>"+
-    "<div class='mga-palette'>"+MGA_COLORS.map(function(c,i){
-      return "<button type='button' class='mga-color"+(i===0?" on":"")+"' data-color='"+c.c+"' data-zh='"+c.zh+"' data-en='"+c.en+"' style='background:"+c.c+"' aria-label='"+c.zh+" "+c.en+" 颜料'></button>";
-    }).join("")+"</div>"+
-    "<div class='mga-status' id='mga-status'>🎨 用小手指在画布上涂一涂</div>"+
-    "<div class='mga-row'><button type='button' class='mga-btn ghost' data-act='clear'>重新画</button>"+
-    "<button type='button' class='mga-btn' data-act='go'>画好啦 ›</button>"+skipBtn("跳过画画 ›")+"</div></div></div>";
-  bindBack();
-  var canvas=$("#mga-canvas",root),ctx=canvas.getContext("2d"),color="#ff5252",drawing=false,last=null,pickedColor=false;
-  function guide(){
-    ctx.clearRect(0,0,520,320);
-    ctx.fillStyle="#fff7e8";ctx.fillRect(0,0,520,320);
-    ctx.font="190px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.globalAlpha=.28;
-    ctx.fillText(w.emoji||"⭐",260,150);
-    ctx.globalAlpha=1;
-    ctx.font="bold 34px sans-serif";ctx.fillStyle="#c9b896";
-    ctx.fillText(w.en,260,288);
-  }
-  guide();
-  function pos(e){
-    var r=canvas.getBoundingClientRect();
-    var cx=(e.touches&&e.touches[0]?e.touches[0].clientX:e.clientX);
-    var cy=(e.touches&&e.touches[0]?e.touches[0].clientY:e.clientY);
-    return {x:(cx-r.left)*520/r.width,y:(cy-r.top)*320/r.height};
-  }
-  function start(e){drawing=true;last=pos(e);move(e);if(e.preventDefault)e.preventDefault();}
-  function move(e){
-    if(!drawing)return;
-    var p=pos(e);
-    ctx.strokeStyle=color;ctx.lineWidth=17;ctx.lineCap="round";ctx.lineJoin="round";
-    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
-    last=p;if(e.preventDefault)e.preventDefault();
-  }
-  function end(){drawing=false;}
-  canvas.addEventListener("touchstart",start,{passive:false});
-  canvas.addEventListener("touchmove",move,{passive:false});
-  canvas.addEventListener("touchend",end);
-  canvas.addEventListener("mousedown",start);
-  canvas.addEventListener("mousemove",move);
-  canvas.addEventListener("mouseup",end);
-  canvas.addEventListener("mouseleave",end);
-  Array.prototype.forEach.call(root.querySelectorAll(".mga-color"),function(btn){
-    btn.addEventListener("click",function(){
-      color=btn.getAttribute("data-color");
-      Array.prototype.forEach.call(root.querySelectorAll(".mga-color"),function(b){b.classList.toggle("on",b===btn);});
-      pickedColor=true;
-      var zh=btn.getAttribute("data-zh"),en=btn.getAttribute("data-en");
-      var st=$("#mga-status",root);
-      if(st)st.textContent="🎨 "+zh+" "+en;
-      if(!playColorVoice(zh,en))sound("pop");
-    });
-  });
-  $("[data-act='clear']",root).addEventListener("click",function(){sound("pop");guide();});
-  $("[data-act='go']",root).addEventListener("click",function(){
-    sound("chime");
-    speakZh(childName()+"，画得真漂亮！",function(){});
-    later(nextStep,900);
-  });
-  bindSkip(nextStep);
-  later(function(){if(!pickedColor)speakZh(childName()+"，给"+w.zh+"涂上漂亮的颜色吧！");},450);
-}
-function stepSummary(){
-  var name=childName(),prog=loadProg(),key=(cur.u+1)+"-"+(cur.l+1),first=!prog.done[key];
-  prog.done[key]={stars:3,ts:new Date().toISOString()};
-  var unitNowDone=true;
-  for(var l=0;l<4;l++)if(!prog.done[(cur.u+1)+"-"+(l+1)])unitNowDone=false;
-  cur.badgeNew=false;
-  if(unitNowDone&&prog.badges.indexOf(cur.u+1)<0){prog.badges.push(cur.u+1);cur.badgeNew=true;}
-  saveProg(prog);
-  if(!cur.recorded){cur.recorded=true;recordStars(cur.u,cur.l,3);}
-  var next=nextLesson();
-  var sents=cur.words.map(function(w){return sentence(cur.unit,w);});
-  root.innerHTML="<div class='mga-wrap'>"+lessonHead()+
-    duoSay(name+"，这一课完成啦！朵朵给你3颗星星！")+
-    "<div class='mga-card'>"+
-    (cur.badgeNew?"<div class='mga-celebrate'>🏅🎉</div><div class='mga-sent-en'>隐藏任务完成！</div>"+
-      "<div class='mga-sent-zh'>"+esc(cur.unit.mission)+" "+esc(name)+"拿到「"+esc(cur.unit.name)+"」魔法徽章啦！</div>":"")+
-    "<div class='mga-stars'>⭐⭐⭐</div>"+
-    "<div class='mga-sent-en'>课后小结 · Lesson Summary</div>"+
-    "<div class='mga-sum-list'>"+
-    "📚 今天学的单词："+cur.words.map(function(w){return "<b>"+esc(w.en)+"</b> "+esc(w.zh);}).join("、")+"<br>"+
-    "💬 今天的句子：<br>"+sents.map(function(s){return "· <b>"+esc(s.en)+"</b> "+esc(s.zh);}).join("<br>")+"<br>"+
-    "🎵 儿歌和涂色也完成啦，小测验答对 "+(cur.quizRight||0)+"/3。<br>"+
-    "👪 家长小结："+esc(name)+"完成了第"+(cur.u+1)+"单元「"+esc(cur.unit.name)+"」第"+(cur.l+1)+"课，得到3颗星。"+
-    (unitNowDone?"本单元4课全部完成，魔法徽章已收集。":"")+
-    "</div>"+
-    "<div class='mga-row'>"+
-    (next?"<button type='button' class='mga-btn' data-act='next'>▶ 下一课：第"+(next.u+1)+"单元第"+(next.l+1)+"课</button>"
-         :"<button type='button' class='mga-btn' data-act='next'>🏆 8个单元全部完成啦</button>")+
-    "<button type='button' class='mga-btn alt' data-act='map'>🗺️ 英语地图</button>"+
-    "<button type='button' class='mga-btn ghost' data-act='again'>再玩一次</button>"+
-    "</div></div></div>";
-  bindBack();
-  sound(cur.badgeNew?"fanfare":"chime");
-  later(function(){
-    speakZh(name+"，这一课完成啦！今天学了"+cur.words.map(function(w){return w.zh;}).join("、")+"，得到3颗星星！"+
-      (cur.badgeNew?"隐藏任务完成，你拿到"+cur.unit.name+"魔法徽章啦！":""));
-  },450);
-  var nb=$("[data-act='next']",root);
-  if(nb)nb.addEventListener("click",function(){sound("pop");var n=nextLesson();if(n)startLesson(n.u,n.l,false);else showMap();});
-  $("[data-act='map']",root).addEventListener("click",function(){sound("pop");depth=1;showMap();});
-  $("[data-act='again']",root).addEventListener("click",function(){sound("pop");startLesson(cur.u,cur.l,false);});
-  refreshHome();
-}
-/* 首页中央大播放键:今日课程 + 英语大冒险入口 */
-function homeInfo(){
-  var next=nextLesson(),prog=loadProg();
-  var doneCount=Object.keys(prog.done).length;
-  return {next:next,doneCount:doneCount,
-    label:next?("今日课程：第"+(next.u+1)+"单元「"+UNITS[next.u].name+"」第"+(next.l+1)+"课")
-              :"8个单元全部完成啦，你是英语小魔法师！",
-    words:next?lessonWords(next.u,next.l).map(function(w){return w.en;}).join(" · "):""};
-}
-function refreshHome(){
-  if(!homeEl||!homeEl.isConnected)return;
-  var info=homeInfo(),sig=info.doneCount+"|"+info.label;
-  if(sig===homeSig)return;homeSig=sig;
-  var sub=$(".mga-home-sub",homeEl);
-  if(sub)sub.textContent=info.label+(info.words?"（"+info.words+"）":"")+" · 已完成 "+info.doneCount+"/32 课";
-}
-function ensureHome(){
-  if(depth>0)return;
-  var btns=document.querySelectorAll("button"),anchor=null;
-  for(var i=0;i<btns.length;i++){
-    var lab=btns[i].getAttribute("aria-label")||"";
-    if(lab.indexOf("第一节魔法课")===0){anchor=btns[i];break;}
-  }
-  if(!anchor){return;}
-  if(homeEl&&homeEl.isConnected&&homeEl.nextElementSibling===anchor){refreshHome();return;}
-  if(homeEl&&homeEl.isConnected)homeEl.remove();
-  homeEl=document.createElement("section");homeEl.id="mga-home";
-  homeEl.setAttribute("aria-label","英语大冒险，今日课程");
-  homeEl.innerHTML=
-    "<button type='button' class='mga-play' data-act='today' aria-label='今日课程，开始上课'>"+
-    "<svg width='46' height='46' viewBox='0 0 24 24' aria-hidden='true'><path d='M7 4 L20 12 L7 20 Z' fill='#7a5200'/></svg></button>"+
-    "<div class='mga-home-main'><div class='mga-home-title'>英语大冒险 English Adventure</div>"+
-    "<div class='mga-home-sub'></div>"+
-    "<div class='mga-home-btns'><button type='button' class='mga-chip alt' data-act='today'>▶ 今日课程</button>"+
-    "<button type='button' class='mga-chip' data-act='map'>🗺️ 8大单元地图</button></div></div>";
-  anchor.parentElement.insertBefore(homeEl,anchor);
-  homeSig="";refreshHome();
-  Array.prototype.forEach.call(homeEl.querySelectorAll("[data-act='today']"),function(b){
-    b.addEventListener("click",function(){
-      sound("pop");var n=nextLesson();
-      if(n){pushState(1);startLesson(n.u,n.l,true);}
-      else openMap();
-    });
-  });
-  $("[data-act='map']",homeEl).addEventListener("click",function(){sound("pop");openMap();});
-}
-var obsTimer=null;
-function start(){
-  ensureRoot();ensureHome();
-  try{new MutationObserver(function(){
-    if(obsTimer)return;
-    obsTimer=setTimeout(function(){obsTimer=null;ensureHome();},160);
-  }).observe(document.body,{childList:true,subtree:true});}catch(e){}
-}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
-else start();
-window.__magicEnglish={units:UNITS,openMap:openMap,
-  start:function(u,l){pushState(1);startLesson(u,l,true);},startAt:function(u,l,step){pushState(1);startLesson(u,l,true,step);},
-  state:function(){return {depth:depth,cur:cur?{u:cur.u,l:cur.l,step:cur.step,idx:cur.idx}:null,
-    prog:loadProg(),next:nextLesson()};}};
-})();
-</script>
-
 <script>(function(){var t=setInterval(function(){var r=document.querySelector('[data-generated-space-root]');if(r&&r.children.length){window.__magicBooted=true;clearInterval(t);}},500);setTimeout(function(){clearInterval(t);if(!window.__magicBooted){window.__magicBootError('加载超时');}},20000);})();</script>
 <style id="magic-v14">
 /* v14:铺满全屏 + 返回贴左边缘 + 涂色/拼图/形状一屏 + 低端动画降级。旧内核安全:无 clamp/min/max/dvh/:has。 */
 /* ---- 全屏铺满:去掉页面容器最大宽度 ---- */
 .max-w-xl{max-width:none!important}
-.mga-wrap{max-width:none!important;padding-left:16px!important;padding-right:16px!important}
 div.grid[class*="max-w-["]{max-width:1180px!important}
-/* 首页城堡图贴边 + 横屏压低高度,英语大冒险横幅一屏完整 */
 @media (orientation:landscape) and (min-width:700px){
   img.h-64.object-cover{height:33vh!important}
 }
@@ -1048,8 +278,6 @@ div.grid[class*="max-w-["]{max-width:1180px!important}
 /* ---- 返回按钮贴左边缘(触摸区 56px,原位置留占位不遮标题) ---- */
 .magic-back-slot{flex:none;width:56px;height:56px}
 button.magic-edge-back.candy{position:fixed!important;left:8px;top:12px;z-index:60;width:56px!important;height:56px!important}
-.mga-back{position:fixed!important;left:8px;top:12px;z-index:80;width:56px!important;height:56px!important}
-.mga-top{padding-left:64px}
 .msp-wrap{max-width:none!important}
 .msp-back{position:fixed!important;left:8px;top:12px;z-index:80;width:56px!important;height:56px!important}
 .msp-head{padding-left:64px}
@@ -1101,9 +329,6 @@ div.magic-shapes-root>div:nth-child(4){grid-area:g2;width:100%!important;max-wid
   div.magic-shapes-root{display:flex!important;flex-direction:column}
   div.magic-shapes-root>div:nth-child(3),div.magic-shapes-root>div:nth-child(4){max-width:340px!important;margin-top:8px!important}
 }
-/* 英语大冒险卡片撑满高度居中 */
-.mga-wrap{min-height:100%;display:flex;flex-direction:column}
-.mga-card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
 /* 拼图/形状网格行高封顶,不溢出底部 */
 div.magic-puzzle-select>div:nth-child(2){height:100%;grid-auto-rows:minmax(0,1fr)}
 div.magic-puzzle-select>div:nth-child(2)>button{min-height:0;overflow:hidden}
@@ -1124,13 +349,6 @@ html.magic-lowend .treasure-glint{animation-duration:2.6s!important}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active,button.magic-pressed{transform:scale(.96)}
 button.candy:active,button.candy.magic-pressed{transform:translateY(4px) scale(.97)}
-.mga-btn{transition:transform .06s,box-shadow .06s}
-.mga-btn:active,.mga-btn.magic-pressed{transform:translateY(3px)}
-.mga-opt{transition:transform .06s}
-.mga-opt:active,.mga-opt.magic-pressed{transform:scale(.97)}
-.mga-color{transition:transform .08s}
-.mga-color:active,.mga-color.magic-pressed{transform:scale(.9)}
-.mga-color.on:active,.mga-color.on.magic-pressed{transform:scale(1.04)}
 /* ---- 低端机(MT8167 类):装饰粒子全关、毛玻璃关、粒子星星减半去滤镜 ---- */
 html.magic-lowend .twinkle{display:none!important}
 html.magic-lowend .magic-mote{display:none!important}
@@ -1315,7 +533,7 @@ html.magic-lowend .treasure-glint,html.magic-lowend .window-flicker,html.magic-l
 <script>
 /* v16 补丁: 家长区版本显示 + 手动检查更新入口 */
 (function(){
-  var CONTENT_VERSION = 18;
+  var CONTENT_VERSION = 19;
   window.__magicContentVersion = CONTENT_VERSION;
   var VERSION_URLS = [
     "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json",
@@ -1497,11 +715,6 @@ html.magic-home-on .mg-fairy{bottom:86px!important}
   .magic-home .magic-h-quick>button{padding-top:9px!important;padding-bottom:9px!important;border-radius:1.2rem!important}
   .magic-home .magic-h-quick>button>span:first-child{width:44px!important;height:44px!important}
   .magic-home .magic-h-quick>button>span:nth-child(2){font-size:17px!important}
-  #mga-home{margin-top:12px!important;padding:12px 14px!important;width:352px!important;box-sizing:border-box}
-  #mga-home .mga-play{width:86px!important;height:86px!important}
-  #mga-home .mga-home-title{font-size:21px!important}
-  #mga-home .mga-home-sub{font-size:14px!important;line-height:1.4!important}
-  #mga-home button.mga-chip{padding:8px 13px!important;font-size:15px!important;min-height:44px}
   .magic-home .magic-h-first{margin-top:12px!important;padding:12px!important;width:352px}
   .magic-home .magic-h-first>span:first-child{width:58px!important;height:58px!important}
   .magic-home .magic-h-first>span:nth-child(2)>span:nth-child(2){font-size:22px!important;white-space:normal!important}
@@ -1557,12 +770,6 @@ html.magic-home-on .mg-fairy{bottom:86px!important}
   .magic-home .magic-h-quick>button>span:first-child{width:34px!important;height:34px!important}
   .magic-home .magic-h-quick>button>span:nth-child(2){font-size:15px!important}
   .magic-home .magic-h-quick>button>span:nth-child(3){display:none!important}
-  #mga-home{margin-top:8px!important;padding:8px 10px!important;width:292px!important;box-sizing:border-box}
-  #mga-home .mga-play{width:62px!important;height:62px!important}
-  #mga-home .mga-home-title{font-size:18px!important}
-  #mga-home .mga-home-sub{font-size:12.5px!important;line-height:1.35!important}
-  #mga-home .mga-home-btns{margin-top:6px!important}
-  #mga-home button.mga-chip{padding:6px 10px!important;font-size:13.5px!important;min-height:38px}
   .magic-home .magic-h-first{margin-top:8px!important;padding:8px 10px!important;width:292px}
   .magic-home .magic-h-first>span:first-child{width:44px!important;height:44px!important}
   .magic-home .magic-h-first>span:nth-child(2)>span:nth-child(2){font-size:18px!important;white-space:normal!important}
@@ -1622,10 +829,6 @@ html.magic-home-on .mg-fairy{bottom:86px!important}
   .magic-home .magic-h-quick>button{padding-top:8px!important;padding-bottom:8px!important}
   .magic-home .magic-h-quick>button>span:first-child{width:40px!important;height:40px!important}
   .magic-home .magic-h-quick>button>span:nth-child(2){font-size:16px!important}
-  #mga-home{margin-top:10px!important;padding:10px 12px!important}
-  #mga-home .mga-play{width:72px!important;height:72px!important}
-  #mga-home .mga-home-title{font-size:20px!important}
-  #mga-home .mga-home-sub{font-size:13.5px!important}
   .magic-home .magic-h-first{margin-top:10px!important;padding:10px!important}
   .magic-home .magic-h-first>span:first-child{width:52px!important;height:52px!important}
   .magic-home .magic-h-first>span:nth-child(2)>span:nth-child(2){font-size:20px!important;white-space:normal!important}
@@ -1719,35 +922,9 @@ html.magic-home-on .mg-fairy{bottom:86px!important}
 @media (orientation:landscape) and (max-height:599px){
   .magic-treasure-book-card{padding:9px!important}
 }
-/* ========== 英语大冒险地图 ========== */
-.magic-mga-map{flex-direction:row!important;flex-wrap:wrap;align-content:flex-start}
-.magic-mga-map .mga-top,.magic-mga-map .mga-duo,.magic-mga-map .mga-row{width:100%;box-sizing:border-box}
-.magic-mga-map .mga-h1{font-size:25px}
-.magic-mga-map .mga-sub{font-size:14px}
-.magic-mga-map .mga-duo{margin-top:8px}
-.magic-mga-map .mga-duo-face{width:44px;height:44px;font-size:24px}
-.magic-mga-map .mga-bubble{font-size:15.5px;padding:7px 13px;border-radius:16px}
-.magic-mga-map .mga-unit{margin-top:10px;padding:11px 13px;border-radius:20px;box-sizing:border-box}
-.magic-mga-map .mga-unit-ico{width:42px;height:42px;font-size:23px;border-radius:13px}
-.magic-mga-map .mga-unit-name{font-size:19px}
-.magic-mga-map .mga-unit-mission{font-size:12.5px;line-height:1.35}
-.magic-mga-map .mga-badge{font-size:12.5px;padding:4px 9px}
-.magic-mga-map .mga-lessons{margin-top:8px}
-.magic-mga-map .mga-lesson{padding:9px 10px;border-radius:15px;margin:0 8px 0 0}
-.magic-mga-map .mga-lesson .t{font-size:16px}
-.magic-mga-map .mga-lesson .w{font-size:12.5px;line-height:1.35}
-.magic-mga-map .mga-lesson .s{font-size:12.5px;margin-top:3px}
-.magic-mga-map .mga-row{margin-top:10px}
-.magic-mga-map .mga-btn{padding:10px 22px;font-size:17px}
 @media (orientation:landscape) and (min-width:700px){
-  .magic-mga-map .mga-unit{width:calc(50% - 6px);margin-right:12px}
-  .magic-mga-map .mga-unit.magic-unit-even{margin-right:0}
-  .magic-mga-map .mga-lesson{flex:1 1 110px}
-  .magic-mga-map .mga-lesson:last-child{margin-right:0}
 }
 @media (orientation:portrait){
-  .magic-mga-map .mga-unit{width:100%}
-  .magic-mga-map .mga-lesson{flex:1 1 40%}
 }
 /* ========== 分与合 19 关 ========== */
 .msp-head{padding-left:64px}
@@ -1840,12 +1017,16 @@ html.magic-home-on .mg-fairy{bottom:86px!important}
   }
   /* ---------- 首页标记 ---------- */
   function tagHome(){
-    var mga=document.getElementById('mga-home');
-    if(!mga||!mga.parentElement){homeEl=null;return false;}
-    var px=mga.parentElement;
-    var h2s=px.querySelectorAll('h2'), isHome=false, i;
-    for(i=0;i<h2s.length;i++)if(textOf(h2s[i])==='娱乐乐园')isHome=true;
-    if(!isHome){homeEl=null;return false;}
+    var px=null, h2s=document.querySelectorAll('h2'), i;
+    for(i=0;i<h2s.length;i++)if(textOf(h2s[i])==='娱乐乐园'){
+      var n=h2s[i];
+      while(n&&n!==document.body){
+        if(n.children&&n.children.length>10&&textOf(n).indexOf('家长角落')>=0){px=n;break;}
+        n=n.parentElement;
+      }
+      break;
+    }
+    if(!px){homeEl=null;return false;}
     homeEl=px; add(px,'magic-home');
     if(px.parentElement&&px.parentElement.children[0])add(px.parentElement.children[0],'magic-castle');
     var book=0;
@@ -1857,7 +1038,7 @@ html.magic-home-on .mg-fairy{bottom:86px!important}
         add(c,'magic-h-top');
         if(i===0)add(c,'magic-h-name'); else if(i===1)add(c,'magic-h-sub');
         else if(i===2)add(c,'magic-h-treasure'); else if(i===3)add(c,'magic-h-hint');
-        else if(i===4)add(c,'magic-h-quick'); else if(i===6)add(c,'magic-h-first');
+        else if(i===4)add(c,'magic-h-quick'); else if(i===5)add(c,'magic-h-first');
       }else{
         add(c,'magic-book'); add(c,'magic-book-'+book);
         var island=c.querySelector?c.querySelector('button[class*="w-[76%]"]'):null;
@@ -1912,18 +1093,10 @@ html.magic-home-on .mg-fairy{bottom:86px!important}
       if(g.children.length===4&&g.children[0]&&/古诗/.test(g.children[0].getAttribute('aria-label')||''))
         add(g,'magic-poem-grid');
     }
-    var mgaWrap=document.querySelector('.mga-wrap');
-    if(mgaWrap&&mgaWrap.querySelector('.mga-unit')){
-      add(mgaWrap,'magic-mga-map');
-      var units=mgaWrap.querySelectorAll('.mga-unit');
-      for(i=0;i<units.length;i++)if(i%2===1)add(units[i],'magic-unit-even');
-    }
   }
   /* ---------- 滚动位置/选卡恢复 ---------- */
   function visible(el){return el&&el.offsetHeight>0&&getComputedStyle(el).display!=='none';}
   function screenSig(){
-    var mgaRoot=document.getElementById('mga-root');
-    if(visible(mgaRoot))return mgaRoot.querySelector('.mga-unit')?'english-map':'english-lesson';
     var mspRoot=document.getElementById('msp-root');
     if(visible(mspRoot))return mspRoot.querySelector('.msp-levels')?'split-levels':'split-game';
     if(homeEl)return 'home';
@@ -1932,11 +1105,10 @@ html.magic-home-on .mg-fairy{bottom:86px!important}
     return '';
   }
   function isMenu(sig){
-    if(sig==='home'||sig==='english-map'||sig==='split-levels')return true;
+    if(sig==='home'||sig==='split-levels')return true;
     return sig.indexOf('page:')===0&&!!MENU_PAGES[sig.slice(5)];
   }
   function findScroller(sig){
-    if(sig==='english-map')return document.getElementById('mga-root');
     if(sig==='split-levels')return document.querySelector('.msp-scroll');
     var main=document.querySelector('main'), n=main;
     while(n&&n!==document.body){
@@ -2070,25 +1242,12 @@ main{position:relative;z-index:1}
 #magic-dock{background:rgba(255,255,255,.94)!important;border-color:rgba(255,255,255,.95)!important;box-shadow:0 10px 28px rgba(47,127,196,.35)}
 #magic-dock button{color:#33507e}
 #magic-dock button.on{background:-webkit-linear-gradient(top,#ffb03a,#ff8a1e)!important;background:linear-gradient(180deg,#ffb03a,#ff8a1e)!important;color:#fff!important;box-shadow:0 3px 0 #d96a00;text-shadow:0 1px 0 rgba(160,80,0,.5)}
-#mga-home{background:-webkit-linear-gradient(135deg,#2fb3d8,#5ec8e6 55%,#9fe0f2)!important;background:linear-gradient(135deg,#2fb3d8,#5ec8e6 55%,#9fe0f2)!important;box-shadow:0 7px 0 #1d8fb3,0 16px 30px rgba(47,127,196,.35)!important}
-#mga-home .mga-play{background:radial-gradient(circle at 35% 30%,#7fe6f2,#17b6cf 72%)!important;border-color:#fff!important;box-shadow:0 6px 0 #0f8aa3,0 0 30px rgba(23,182,207,.65)!important}
-#mga-home .mga-play svg path{fill:#fff!important}
-#mga-home .mga-home-title{color:#fff!important;text-shadow:0 2px 0 #1d8fb3,1px 0 0 #1d8fb3,-1px 0 0 #1d8fb3}
-#mga-home .mga-home-sub{color:#eaf9ff!important;font-weight:600}
-#mga-home button.mga-chip.alt{background:-webkit-linear-gradient(top,#ffb03a,#ff8a1e)!important;background:linear-gradient(180deg,#ffb03a,#ff8a1e)!important;color:#fff!important;box-shadow:0 4px 0 #d96a00!important}
-#mga-root,#msp-root{background:-webkit-linear-gradient(top,#6ec3f7 0%,#a8dcff 36%,#d9c8ff 70%,#ffd9ec 100%)!important;background:linear-gradient(180deg,#6ec3f7 0%,#a8dcff 36%,#d9c8ff 70%,#ffd9ec 100%)!important;color:#23406e!important}
-.mga-h1,.msp-title{color:#fff!important;text-shadow:0 2px 0 #2f7fc4,2px 0 0 #2f7fc4,-2px 0 0 #2f7fc4,0 -2px 0 #2f7fc4,0 4px 8px rgba(35,64,110,.3)}
-.mga-sub,.msp-sub,.msp-note{color:#33507e!important;font-weight:600}
-.mga-unit{background:rgba(255,255,255,.92)!important}
-.mga-card{background:rgba(255,255,255,.96)!important}
 .magic-cat-head h2{color:#fff!important;text-shadow:0 2px 0 #2f7fc4,2px 0 0 #2f7fc4,-2px 0 0 #2f7fc4,0 -2px 0 #2f7fc4}
 .magic-cat-head p{color:#33507e!important;font-weight:600}
 [class*="bg-[#2c2358]"]{background:#8fb0dd!important}
 [class*="bg-[#150e38]"]{background:rgba(255,255,255,.8)!important}
 .mg-fairy .bubble-in{background:#fff!important}
 /* 英语章节横滑 */
-.magic-mga-map{display:block!important}
-.magic-mga-map .mga-unit{display:none!important}
 .magic-car-view{position:relative;overflow:hidden;margin-top:6px;padding:26px 0 4px;touch-action:pan-y;cursor:grab}
 .magic-car-view:active{cursor:grabbing}
 .magic-car-track{display:flex;will-change:transform;-webkit-transform:translateZ(0);transform:translateZ(0)}
@@ -2147,252 +1306,9 @@ main{position:relative;z-index:1}
 #magic-pause-menu .go{background:-webkit-linear-gradient(top,#2fd3c6,#12b5a5);background:linear-gradient(180deg,#2fd3c6,#12b5a5);box-shadow:0 5px 0 #0b8578}
 #magic-pause-menu .back{background:-webkit-linear-gradient(top,#ffb03a,#ff8a1e);background:linear-gradient(180deg,#ffb03a,#ff8a1e);box-shadow:0 5px 0 #d96a00}
 #magic-pause-menu .home{background:#8fb0dd;box-shadow:0 5px 0 #6484b5}
-.magic-mga-lesson .mga-top{padding-left:128px}
-.magic-mga-lesson .mga-h1{font-size:23px}
-.magic-mga-lesson .mga-sub{font-size:13.5px}
-.magic-mga-lesson .mga-duo{margin-top:8px}
-.magic-mga-lesson .mga-duo-face{width:46px;height:46px;font-size:25px}
-.magic-mga-lesson .mga-bubble{font-size:16px;padding:8px 13px}
-.magic-mga-lesson .mga-card{margin-top:10px}
 @media (orientation:landscape) and (min-height:600px){
-  .magic-mga-lesson .mga-word-img,.magic-mga-lesson .mga-word-emoji{width:320px;height:320px;max-height:46vh}
 }
 </style>
-<script>
-/* v17 英语章节横滑 + 每课三入口(上/下/课后练习,带百分比) + 课内暂停。ES5。 */
-(function(){
-  var SEGS=[['魔法课程（上）','学词 · 跟读 · 听音选图',0,'#2fb3d8'],
-            ['魔法课程（下）','句子 · 儿歌 · 涂色',3,'#ab7be8'],
-            ['课后练习','小测验 · 对战 · 小结',6,'#ff8a1e']];
-  var chapter=0, builtFor=null, track=null, view=null, panel=null, slides=[];
-  var drag=null, suppressClickUntil=0;
-  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function prog(){try{var p=JSON.parse(localStorage.getItem('magic-academy-english-v1')||'{}');
-    if(!p||typeof p!=='object')p={}; if(!p.done)p.done={}; if(!p.seg)p.seg={}; return p;}
-    catch(e){return {done:{},seg:{}};}}
-  function segPct(u,l,seg){
-    var p=prog(),key=(u+1)+'-'+(l+1);
-    if(p.done[key])return 100;
-    var rec=p.seg[key]; if(!rec)return 0;
-    var maxStep=(typeof rec.maxStep==='number')?rec.maxStep:-1;
-    var starts=[0,3,6],ends=[2,5,7];
-    if(maxStep>ends[seg])return 100;
-    if(maxStep<starts[seg])return 0;
-    if(maxStep===starts[seg])return 2;
-    return Math.round((maxStep-starts[seg])/(ends[seg]-starts[seg]+1)*100);
-  }
-  function trackProgress(){
-    try{
-      var st=window.__magicEnglish&&window.__magicEnglish.state();
-      if(!st||!st.cur)return;
-      var key=(st.cur.u+1)+'-'+(st.cur.l+1),p=prog();
-      var rec=p.seg[key]||{maxStep:-1};
-      if(st.cur.step>rec.maxStep){rec.maxStep=st.cur.step;p.seg[key]=rec;
-        localStorage.setItem('magic-academy-english-v1',JSON.stringify(p));}
-      chapter=st.cur.u;
-    }catch(e){}
-  }
-  function unitData(wrap){
-    var units=wrap.querySelectorAll('.mga-unit'),out=[];
-    for(var u=0;u<units.length;u++){
-      var sec=units[u];
-      var nameEl=sec.querySelector('.mga-unit-name');
-      var nameTxt=nameEl?nameEl.textContent.replace(/\s+/g,' ').trim():'';
-      var enMatch=nameTxt.match(/[A-Za-z][A-Za-z ]*$/);
-      var icoEl=sec.querySelector('.mga-unit-ico');
-      var missionEl=sec.querySelector('.mga-unit-mission');
-      var lessons=[],btns=sec.querySelectorAll('.mga-lesson');
-      for(var l=0;l<btns.length;l++){
-        var w=btns[l].querySelector('.w'),s=btns[l].querySelector('.s');
-        lessons.push({words:w?w.textContent.trim():'',locked:!!btns[l].disabled,
-          done:/已完成/.test(s?s.textContent:'')});
-      }
-      out.push({name:nameTxt.replace(/^第\d+单元 · /,'').replace(/\s*[A-Za-z][A-Za-z ]*$/,''),
-        en:enMatch?enMatch[0].trim():'',
-        ico:icoEl?icoEl.textContent.trim():'⭐',
-        color:icoEl?icoEl.style.background:'',
-        mission:missionEl?missionEl.textContent.replace(/^隐藏任务：/,''):'',
-        locked:sec.classList.contains('locked'),lessons:lessons});
-    }
-    return out;
-  }
-  function slideW(){return slides.length?slides[0].offsetWidth+32:552;}
-  function centerX(idx){
-    if(!view)return 0;
-    return view.clientWidth/2-(idx*slideW()+slideW()/2);
-  }
-  function setTrack(x,animate){
-    if(!track)return;
-    track.style.transition=animate?'transform .38s cubic-bezier(.22,.9,.32,1)':'none';
-    track.style.webkitTransform='translate3d('+x+'px,0,0)';
-    track.style.transform='translate3d('+x+'px,0,0)';
-    track.setAttribute('data-x',String(x));
-  }
-  function goChapter(idx,animate){
-    if(idx<0)idx=0; if(idx>slides.length-1)idx=slides.length-1;
-    chapter=idx;
-    for(var i=0;i<slides.length;i++){
-      if(i===idx)slides[i].classList.add('on');else slides[i].classList.remove('on');
-    }
-    var dots=view?view.parentElement.querySelectorAll('.magic-car-dots span'):[];
-    for(var d=0;d<dots.length;d++){if(d===idx)dots[d].classList.add('on');else dots[d].classList.remove('on');}
-    setTrack(centerX(idx),animate);
-    renderPanel();
-  }
-  function renderPanel(){
-    if(!panel||!panel._data)return;
-    var u=chapter,unit=panel._data[u]; if(!unit)return;
-    var html='<h3>第'+(u+1)+'章 · '+esc(unit.name)+' '+esc(unit.en)+
-      (unit.locked?' 🔒 先完成上一章':'')+'</h3>';
-    for(var l=0;l<unit.lessons.length;l++){
-      var les=unit.lessons[l];
-      html+='<div class="magic-lesson-row"><span class="magic-lesson-tag">第 '+(l+1)+' 课</span>'+
-        '<span class="magic-lesson-words">'+esc(les.words)+(les.done?' ⭐⭐⭐':'')+'</span>';
-      for(var s=0;s<3;s++){
-        var pct=segPct(u,l,s);
-        html+='<button type="button" class="magic-seg" data-u="'+u+'" data-l="'+l+'" data-seg="'+s+'"'+
-          (les.locked?' disabled':'')+' style="background:'+SEGS[s][3]+'" aria-label="第'+(u+1)+'章第'+(l+1)+'课'+SEGS[s][0]+'，已完成'+pct+'%">'+
-          SEGS[s][0]+'<small>'+SEGS[s][1]+' · '+pct+'%</small>'+
-          '<span class="bar"><i style="width:'+pct+'%"></i></span></button>';
-      }
-      html+='</div>';
-    }
-    panel.innerHTML=html;
-    var btns=panel.querySelectorAll('.magic-seg');
-    for(var i=0;i<btns.length;i++)(function(b){
-      b.addEventListener('click',function(){
-        var uu=+b.getAttribute('data-u'),ll=+b.getAttribute('data-l'),ss=+b.getAttribute('data-seg');
-        chapter=uu;
-        var go=function(){
-          var enter=function(){if(window.__magicEnglish&&window.__magicEnglish.startAt)
-            window.__magicEnglish.startAt(uu,ll,SEGS[ss][2]);};
-          if(ss===0&&window.__magicHighFive)window.__magicHighFive(enter);else enter();
-        };
-        if(ss===0&&window.__magicPuzzle)window.__magicPuzzle(uu,ll,go);else go();
-      });
-    })(btns[i]);
-  }
-  function buildCarousel(wrap){
-    var data=unitData(wrap); if(data.length!==8)return;
-    view=document.createElement('div'); view.className='magic-car-view';
-    view.setAttribute('aria-label','英语大冒险章节，左右滑动切换');
-    track=document.createElement('div'); track.className='magic-car-track';
-    slides=[];
-    data.forEach(function(unit,u){
-      var slide=document.createElement('div'); slide.className='magic-car-slide';
-      slide.innerHTML='<div class="magic-car-ico" style="background:'+esc(unit.color||'#5ec8e6')+'">'+
-        esc(unit.ico)+(unit.locked?'<span class="magic-car-lock">🔒</span>':'')+'</div>'+
-        '<div class="magic-car-name">第 '+(u+1)+' 章 '+esc(unit.name)+'</div>'+
-        '<div class="magic-car-en">'+esc(unit.en)+'</div>'+
-        '<div class="magic-car-mission">隐藏任务：'+esc(unit.mission)+'</div>'+
-        '<button type="button" class="magic-car-enter"'+(unit.locked?' disabled':'')+'>'+
-        (unit.locked?'🔒 先完成上一章':'▶ 进入本章')+'</button>';
-      (function(idx,locked){
-        slide.addEventListener('click',function(e){
-          if(Date.now()<suppressClickUntil)return;
-          if(idx!==chapter){goChapter(idx,true);return;}
-          if(!locked&&panel)panel.scrollIntoView({block:'nearest'});
-        });
-      })(u,unit.locked);
-      track.appendChild(slide); slides.push(slide);
-    });
-    view.appendChild(track);
-    var dots=document.createElement('div'); dots.className='magic-car-dots';
-    for(var d=0;d<8;d++)dots.appendChild(document.createElement('span'));
-    panel=document.createElement('div'); panel.className='magic-lesson-panel'; panel._data=data;
-    var duo=wrap.querySelector('.mga-duo');
-    if(duo&&duo.nextSibling){wrap.insertBefore(view,duo.nextSibling);
-      wrap.insertBefore(dots,view.nextSibling); wrap.insertBefore(panel,dots.nextSibling);}
-    else{wrap.appendChild(view);wrap.appendChild(dots);wrap.appendChild(panel);}
-    /* 拖动:跟手 transform + 惯性吸附居中 */
-    function startDrag(x){drag={x0:x,base:parseFloat(track.getAttribute('data-x')||'0'),lastX:x,lastT:Date.now(),vel:0,moved:false};}
-    function moveDrag(x){
-      if(!drag)return;
-      var dx=x-drag.x0,now=Date.now();
-      if(Math.abs(dx)>6)drag.moved=true;
-      if(now>drag.lastT)drag.vel=(x-drag.lastX)/(now-drag.lastT);
-      drag.lastX=x;drag.lastT=now;
-      var min=centerX(slides.length-1)-70,max=centerX(0)+70;
-      var nx=drag.base+dx; if(nx>max)nx=max+(nx-max)*.35; if(nx<min)nx=min+(nx-min)*.35;
-      setTrack(nx,false);
-    }
-    function endDrag(){
-      if(!drag)return;
-      var cur=parseFloat(track.getAttribute('data-x')||'0');
-      var projected=cur+drag.vel*180;
-      var idx=Math.round((view.clientWidth/2-slideW()/2-projected)/slideW());
-      if(drag.moved)suppressClickUntil=Date.now()+250;
-      drag=null; goChapter(idx,true);
-    }
-    view.addEventListener('touchstart',function(e){startDrag(e.touches[0].clientX);},{passive:true});
-    view.addEventListener('touchmove',function(e){moveDrag(e.touches[0].clientX);},{passive:true});
-    view.addEventListener('touchend',endDrag);
-    view.addEventListener('mousedown',function(e){startDrag(e.clientX);});
-    document.addEventListener('mousemove',function(e){if(drag)moveDrag(e.clientX);});
-    document.addEventListener('mouseup',function(){if(drag)endDrag();});
-    builtFor=wrap;
-    goChapter(chapter,false);
-  }
-  /* ---------- 暂停 ---------- */
-  var pauseBtn=null,pauseMenu=null;
-  function buildPause(){
-    if(pauseBtn)return;
-    pauseBtn=document.createElement('button'); pauseBtn.id='magic-pause-btn'; pauseBtn.type='button';
-    pauseBtn.textContent='❚❚'; pauseBtn.setAttribute('aria-label','暂停');
-    pauseMenu=document.createElement('div'); pauseMenu.id='magic-pause-menu';
-    pauseMenu.innerHTML='<div class="box"><h3>⏸ 休息一下</h3>'+
-      '<button type="button" class="go">▶ 继续上课</button>'+
-      '<button type="button" class="back">📖 返回课页</button>'+
-      '<button type="button" class="home">🏠 回魔法地图</button></div>';
-    document.body.appendChild(pauseBtn); document.body.appendChild(pauseMenu);
-    pauseBtn.addEventListener('click',function(){
-      try{if(window.MagicNative&&window.MagicNative.stopSpeaking)window.MagicNative.stopSpeaking();}catch(e){}
-      var audios=document.querySelectorAll('audio');
-      for(var i=0;i<audios.length;i++){try{audios[i].pause();}catch(e){}}
-      pauseMenu.style.display='flex';
-    });
-    pauseMenu.querySelector('.go').addEventListener('click',function(){pauseMenu.style.display='none';});
-    pauseMenu.querySelector('.back').addEventListener('click',function(){
-      pauseMenu.style.display='none';
-      if(window.__magicEnglish)window.__magicEnglish.openMap();
-    });
-    pauseMenu.querySelector('.home').addEventListener('click',function(){
-      pauseMenu.style.display='none';
-      if(window.__magicEnglish)window.__magicEnglish.openMap();
-      setTimeout(function(){
-        var b=document.querySelector('#mga-root .mga-back'); if(b)b.click();
-      },60);
-    });
-  }
-  function mark(){
-    try{
-      trackProgress(); buildPause();
-      var wrap=document.querySelector('.mga-wrap');
-      var root=document.getElementById('mga-root');
-      var inLesson=!!(root&&root.offsetHeight>0&&wrap&&wrap.querySelector('.mga-card'));
-      pauseBtn.style.display=inLesson?'block':'none';
-      if(!inLesson)pauseMenu.style.display='none';
-      if(wrap&&wrap.querySelector('.mga-card'))wrap.classList.add('magic-mga-lesson');
-      if(wrap&&wrap.querySelector('.mga-unit')){
-        if(builtFor!==wrap||!view||!view.parentElement)buildCarousel(wrap);
-        else if(panel&&panel._data)renderPanel();
-      }
-    }catch(e){}
-  }
-  var scheduled=false;
-  function schedule(){
-    if(scheduled)return; scheduled=true;
-    var run=function(){scheduled=false;mark();};
-    if(window.requestAnimationFrame)requestAnimationFrame(run);else setTimeout(run,16);
-  }
-  if(window.MutationObserver){
-    new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
-  }
-  window.addEventListener('resize',function(){if(view&&view.parentElement)goChapter(chapter,false);schedule();});
-  mark();
-  window.__magicCarousel={go:function(i){goChapter(i,true);},chapter:function(){return chapter;}};
-})();
-</script>
 <style id="magic-v17-fix">
 /* v17布局修正+清新底图层 */
 div[class*="bg-[linear-gradient(180deg,#150e38"]{background:-webkit-linear-gradient(top,#6ec3f7 0%,#a8dcff 36%,#d9c8ff 70%,#ffd9ec 100%)!important;background:linear-gradient(180deg,#6ec3f7 0%,#a8dcff 36%,#d9c8ff 70%,#ffd9ec 100%)!important}
@@ -2405,12 +1321,6 @@ div[class*="bg-[linear-gradient(180deg,#150e38"] svg{opacity:.28}
   .magic-home .magic-h-parent{position:fixed;left:16px;bottom:82px;width:352px;z-index:57;margin:0!important;float:none;clear:none}
   .magic-home .magic-h-quick>button{padding-top:7px!important;padding-bottom:7px!important}
   .magic-home .magic-h-quick>button>span:first-child{width:38px!important;height:38px!important}
-  #mga-home{padding:10px 12px!important}
-  #mga-home .mga-play{width:72px!important;height:72px!important}
-  #mga-home .mga-home-title{font-size:19px!important}
-  #mga-home .mga-home-sub{font-size:12.5px!important;line-height:1.35!important}
-  #mga-home .mga-home-btns{margin-top:7px!important}
-  #mga-home button.mga-chip{padding:7px 11px!important;font-size:13.5px!important;min-height:40px}
   .magic-home .magic-h-first{padding:10px!important}
   .magic-home .magic-h-first>span:first-child{width:48px!important;height:48px!important}
   .magic-home .mgc9p>button img{height:104px!important}
@@ -2430,7 +1340,6 @@ div[class*="bg-[linear-gradient(180deg,#150e38"] svg{opacity:.28}
   .msp-bubble{font-size:14px!important;padding:6px 12px!important}
   .msp-level{padding:9px 11px!important}
   .msp-start{min-height:42px;padding:6px 10px!important}
-  .magic-mga-map .mga-row{display:none!important}
   .magic-car-ico{width:88px;height:88px;font-size:48px}
   .magic-car-slide{padding:14px 18px 13px}
   .magic-car-name{font-size:25px;margin-top:7px}
@@ -2438,15 +1347,11 @@ div[class*="bg-[linear-gradient(180deg,#150e38"] svg{opacity:.28}
   .magic-car-enter{min-height:46px;padding:8px 26px;font-size:17px}
   .magic-lesson-row{padding:5px 0}
   .magic-seg{min-height:50px}
-  .magic-mga-map .mga-duo-face{width:38px;height:38px;font-size:21px}
-  .magic-mga-map .mga-bubble{font-size:14.5px;padding:6px 12px}
 }
 @media (orientation:landscape) and (max-height:599px){
   .magic-home .magic-island-group,.magic-home .magic-island-row{margin-left:12px}
   .magic-home .magic-island-group+.magic-island-group,.magic-home .magic-island-row+.magic-island-row,
   .magic-home .magic-island-group+.magic-island-row,.magic-home .magic-island-row+.magic-island-group{margin-left:10px}
-  .magic-mga-map .mga-row{display:none!important}
-  .magic-mga-map .mga-duo{display:none!important}
 }
 </style>
 <style id="magic-v17-fix2">
