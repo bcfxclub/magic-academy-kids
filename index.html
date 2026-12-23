@@ -533,7 +533,7 @@ html.magic-lowend .treasure-glint,html.magic-lowend .window-flicker,html.magic-l
 <script>
 /* v16 补丁: 家长区版本显示 + 手动检查更新入口 */
 (function(){
-  var CONTENT_VERSION = 21;
+  var CONTENT_VERSION = 22;
   window.__magicContentVersion = CONTENT_VERSION;
   var VERSION_URLS = [
     "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json",
@@ -1655,6 +1655,143 @@ div.magic-puzzle-board>div.magic-puzzle-grid>button{min-height:0!important;min-w
   }
   try{new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});}catch(e){}
   setInterval(tick,700);tick();
+})();
+</script>
+<style id="magic-v22-layout">
+/* v22 全app旧内核排版:aspect-ratio失效压扁/卡片过大溢出/场景缩小,统一高度封顶 */
+div.mg-find-frame{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}
+div.mg-find-frame>div:last-child{height:54vh!important}
+div.mg-find-frame button{height:100%!important;min-height:0!important}
+div.mg-find-frame button svg,div.mg-find-frame button img{height:100%!important;width:100%!important}
+.magic-level-page>div:nth-child(2){margin-top:8px!important}
+.magic-level-page>div:nth-child(2) img{height:11vh!important;min-height:56px!important}
+.magic-level-list{gap:10px!important;margin-top:10px!important}
+.magic-home section.magic-treasure>div:nth-child(2) img{height:9vh!important;min-height:52px!important}
+.magic-home section.magic-treasure>div:last-child{padding-right:96px!important}
+@media (orientation:landscape) and (max-height:599px){
+  div.mg-find-frame>div:last-child{height:52vh!important}
+  .magic-level-page>div:nth-child(2) img{height:52px!important;min-height:52px!important}
+}
+@media (orientation:portrait){
+  div.mg-find-frame>div:last-child{height:88vw!important}
+  .magic-level-page>div:nth-child(2) img{height:15vw!important}
+}
+</style>
+<script>
+/* v22 JS 尺寸器:按张数/行数算卡高,锁定初始张数(消掉后不放大),旧内核安全 */
+(function(){
+  function title(){var h=document.querySelector('h1');return h?(h.textContent||''):''}
+  function land(){return window.innerWidth>=window.innerHeight}
+  function setGrid(grid,cols,cardH,cardW){
+    grid.style.setProperty('grid-template-columns','repeat('+cols+',minmax(0,1fr))','important');
+    grid.style.setProperty('width',(cols*cardW+(cols-1)*12)+'px','important');
+    grid.style.setProperty('max-width','96vw','important');grid.style.marginLeft='auto';grid.style.marginRight='auto';
+    var bs=grid.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){bs[i].style.height=cardH+'px';bs[i].style.minHeight='0';}
+  }
+  function gameGrid(){
+    var t=title();if(t!=='记忆翻牌'&&t!=='消消看')return;
+    var grids=document.querySelectorAll('div.grid');
+    for(var i=0;i<grids.length;i++){
+      var g=grids[i],bs=g.querySelectorAll('button');
+      if(bs.length<4)continue;
+      var cls=bs[0].className||'';
+      if(cls.indexOf('flip-scene')<0&&cls.indexOf('aspect-square')<0)continue;
+      var n=parseInt(g.getAttribute('data-v22n')||'0',10);
+      if(bs.length>n){n=bs.length;g.setAttribute('data-v22n',String(n));}
+      var cols,rows;
+      if(land()){cols=n<=8?4:(n<=12?6:8);}
+      else{cols=n<=8?2:(n<=12?3:4);}
+      rows=Math.ceil(n/cols);
+      var top=g.getBoundingClientRect().top;
+      var avail=window.innerHeight-Math.max(top,150)-24;
+      var cardH=Math.floor((avail-(rows-1)*12)/rows);
+      var cap=land()?205:190;if(cardH>cap)cardH=cap;
+      var cardW=(t==='记忆翻牌')?Math.floor(cardH*0.78):cardH;
+      var maxW=Math.floor((window.innerWidth*0.96-(cols-1)*12)/cols);
+      if(cardW>maxW){cardW=maxW;cardH=(t==='记忆翻牌')?Math.floor(cardW/0.78):cardW;}
+      setGrid(g,cols,cardH,cardW);
+    }
+  }
+  function learnGrid(){
+    var t=title();
+    var skip={'记忆翻牌':1,'消消看':1,'找一找':1,'魔法拼图':1,'涂色画板':1,'形状配对':1,'星星跟我拍':1,'找不同':1,'连线画':1,'单词卡册':1,'秘宝收集册':1};
+    if(skip[t]||!t)return;
+    var grids=document.querySelectorAll('div.grid');
+    for(var i=0;i<grids.length;i++){
+      var g=grids[i],bs=g.querySelectorAll(':scope > button');
+      if(bs.length<3||bs.length>12)continue;
+      var span=bs[0].querySelector('span.aspect-square');
+      if(!span)continue;
+      if(g.closest&&g.closest('.magic-home'))continue;
+      var n=bs.length,cols;
+      if(land())cols=n<=3?3:(n===4?2:(n<=6?3:(n<=10?5:6)));
+      else cols=n<=4?2:3;
+      var rows=Math.ceil(n/cols);
+      g.style.setProperty('grid-template-columns','repeat('+cols+',minmax(0,1fr))','important');
+      g.style.setProperty('width',n===4&&land()?'76%':'100%','important');g.style.setProperty('max-width','none','important');g.style.marginLeft='auto';g.style.marginRight='auto';
+      var spanH=land()?(rows<=1?Math.floor(window.innerHeight*0.34):Math.floor(window.innerHeight*0.245))
+                     :Math.floor(window.innerWidth*0.30);
+      for(var j=0;j<bs.length;j++){
+        var sp=bs[j].querySelector('span.aspect-square');
+        if(sp){sp.style.height=spanH+'px';}
+      }
+    }
+  }
+  function misc(){
+    var t=title();
+    if(t==='连线画'){
+      var svgs=document.querySelectorAll('svg');
+      for(var i=0;i<svgs.length;i++){
+        var p=svgs[i].parentElement;
+        if(p&&svgs[i].getBoundingClientRect().width>200){
+          var s=land()?Math.floor(window.innerHeight*0.60):Math.floor(window.innerWidth*0.88);
+          p.style.width=s+'px';p.style.height=s+'px';p.style.marginLeft='auto';p.style.marginRight='auto';
+        }
+      }
+    }
+    if(t.indexOf('描红')===0){
+      var els=document.querySelectorAll('[class*="aspect-"]');
+      for(var i=0;i<els.length;i++){
+        var e=els[i];
+        if(land()){e.style.width=Math.floor(window.innerHeight*0.66)+'px';e.style.height=Math.floor(window.innerHeight*0.52)+'px';}
+        else{e.style.width='88vw';e.style.height='66vw';}
+        e.style.marginLeft='auto';e.style.marginRight='auto';
+      }
+    }
+    if(t==='找不同'){
+      var grids=document.querySelectorAll('div.grid');
+      for(var i=0;i<grids.length;i++){
+        var g=grids[i],bs=g.querySelectorAll(':scope > button');
+        if(bs.length===4&&bs[0].querySelector('img')){
+          g.style.gridTemplateColumns=land()?'repeat(4,minmax(0,1fr))':'repeat(2,minmax(0,1fr))';
+          g.style.width='100%';g.style.maxWidth='none';
+          for(var j=0;j<bs.length;j++){var im=bs[j].querySelector('img');if(im)im.style.height=land()?'36vh':'34vw';}
+        }
+      }
+    }
+    if(t==='星星跟我拍'){
+      var bs=document.querySelectorAll('button.aspect-square');
+      for(var i=0;i<bs.length;i++)bs[i].style.setProperty('height',land()?'29vh':'38vw','important');
+    }
+  }
+  function seek(){
+    if(title()!=='找一找')return;
+    var f=document.querySelector('.mg-find-frame');if(!f)return;
+    var g=f.querySelector('div.grid');if(!g)return;
+    g.classList.remove('magic-word-grid');g.classList.remove('mgc12');g.classList.remove('mgc16');
+    var n=g.querySelectorAll('button').length;if(!n)return;
+    var fr=f.getBoundingClientRect();
+    var cols=Math.ceil(Math.sqrt(n*Math.max(1,fr.width)/Math.max(1,fr.height)));
+    if(cols<4)cols=4;
+    g.style.setProperty('grid-template-columns','repeat('+cols+',minmax(0,1fr))','important');
+    g.style.setProperty('width','100%','important');g.style.setProperty('height','100%','important');
+    g.style.setProperty('max-width','none','important');g.style.margin='0';
+  }
+  function tick(){try{gameGrid();learnGrid();misc();seek();}catch(e){}}
+  try{new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  window.addEventListener('resize',tick);
+  setInterval(tick,800);tick();
 })();
 </script>
 </body>
