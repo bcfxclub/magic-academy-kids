@@ -3,6 +3,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.media.MediaRecorder;
 import android.os.Build;
 import android.os.Bundle;
@@ -43,7 +44,7 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MagicAcademy";
-    private static final int BUNDLED_VERSION = 13;
+    private static final int BUNDLED_VERSION = 14;
     private static final int REQ_WEB_AUDIO = 1001;
     private static final int REQ_NATIVE_RECORD = 1002;
     private static final int MAX_RECORD_MS = 60000;
@@ -132,6 +133,7 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
+        webView.setBackgroundColor(Color.parseColor("#1b1440"));
         initTts();
         webView.addJavascriptInterface(new MagicNativeBridge(), "MagicNative");
         webView.setWebChromeClient(new WebChromeClient() {
@@ -208,7 +210,7 @@ public class MainActivity extends Activity {
         updateDialogShowing = true;
         new AlertDialog.Builder(this)
             .setTitle("发现新版本")
-            .setMessage("魔法学院有新内容啦！要现在更新吗？更新大约 11MB，建议连 Wi-Fi。")
+            .setMessage("魔法学院有新内容啦！要现在更新吗？更新大约 9MB，建议连 Wi-Fi。")
             .setPositiveButton("立即更新", (d, w) -> { d.dismiss(); updateDialogShowing = false; startDownload(newVersion); })
             .setNegativeButton("稍后再说", (d, w) -> { d.dismiss(); updateDialogShowing = false; })
             .setCancelable(true)
