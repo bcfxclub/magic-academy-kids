@@ -688,7 +688,7 @@ html.magic-lowend .treasure-glint,html.magic-lowend .window-flicker,html.magic-l
 <script>
 /* v16 补丁: 家长区版本显示 + 手动检查更新入口 */
 (function(){
-  var CONTENT_VERSION = 36;
+  var CONTENT_VERSION = 37;
   window.__magicContentVersion = CONTENT_VERSION;
   var VERSION_URLS = [
     "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json",
@@ -2803,5 +2803,8 @@ var POEMFULL={"山村咏怀|邵雍": {"uri": "data:audio/mpeg;base64,SUQzBAAAAAA
 #poem100 .p-btn.nav{background:-webkit-linear-gradient(top,#2ec4b6,#159a8c);background:linear-gradient(180deg,#2ec4b6,#159a8c);box-shadow:0 6px 0 #0d6e63}
 @media (max-width:700px){#poem100 .p-btn{font-size:15px;padding:9px 13px;margin:3px}}
 @media (orientation:landscape) and (max-height:560px){#poem100 .p-btn{font-size:15px;padding:6px 15px;margin:0 4px}#poem100 .p-scene{min-height:44px}#poem100 .p-line{font-size:20px;line-height:1.25}#poem100 .p-many .p-line{font-size:16px;line-height:1.2}#poem100 .p-note{font-size:13px;margin:2px 4px 0;line-height:1.3}#poem100 .p-title{font-size:24px}}
-</style></body>
+</style><script>/* v37: tell native shell first render is ready so splash can lift (no old-UI flash) */
+(function(){var sent=false;function ready(){if(sent)return;sent=true;try{if(window.MagicNative&&window.MagicNative.pageReady)window.MagicNative.pageReady();}catch(e){}}
+if(document.readyState==="complete"){setTimeout(ready,600);}else{window.addEventListener("load",function(){setTimeout(ready,600);});}
+setTimeout(ready,4000);})();</script></body>
 </html>

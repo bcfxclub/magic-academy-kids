@@ -24,6 +24,10 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -47,7 +51,7 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MagicAcademy";
-    private static final int BUNDLED_VERSION = 16;
+    private static final int BUNDLED_VERSION = 37;
     private static final int REQ_WEB_AUDIO = 1001;
     private static final int REQ_NATIVE_RECORD = 1002;
     private static final int MAX_RECORD_MS = 60000;
@@ -70,6 +74,20 @@ public class MainActivity extends Activity {
         "https://gcore.jsdelivr.net/gh/bcfxclub/magic-academy-kids@main/index.html"
     };
     private WebView webView;
+    // v37 splash: covers the WebView from the first frame so the old UI
+    // (bundled page / previous download / stale cache) is never flashed
+    // before the newest page is ready. Lifted only when the page signals
+    // pageReady() AND the startup update check has resolved (or the user
+    // chose to play now / a safety timeout fired).
+    private FrameLayout splashView;
+    private TextView splashStatus;
+    private ProgressBar splashBar;
+    private Button splashApplyBtn;
+    private Button splashLaterBtn;
+    private volatile boolean splashShowing = true;
+    private volatile boolean pageReadyFlag = false;
+    private volatile boolean startupCheckResolved = false;
+    private volatile boolean downloadingUpdate = false;
     private boolean updateDialogShowing = false;
     private volatile boolean updateChecking = false;
     private volatile long lastCheckStartMs = 0;
@@ -116,6 +134,32 @@ public class MainActivity extends Activity {
 
     private File webDir() { File d = new File(getFilesDir(), "web"); if (!d.exists()) d.mkdirs(); return d; }
     private File downloadedIndex() { return new File(webDir(), "index.html"); }
+    // Background-downloaded update waiting for the user to tap apply.
+    private File pendingIndex() { return new File(webDir(), "pending.html"); }
+    private int pendingVersion() {
+        try {
+            File pf = pendingIndex();
+            File f = new File(webDir(), "pending.txt");
+            if (!f.exists() || !pf.exists() || pf.length() <= 100000) return -1;
+            BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8));
+            String line = r.readLine(); String sizeLine = r.readLine(); r.close();
+            if (line == null) return -1;
+            if (sizeLine != null && !sizeLine.trim().isEmpty()) {
+                long recorded = Long.parseLong(sizeLine.trim());
+                if (recorded > 0 && pf.length() != recorded) return -1;
+            }
+            int v = Integer.parseInt(line.trim());
+            return v > currentVersion() ? v : -1;
+        } catch (Exception ignored) { return -1; }
+    }
+    private String pendingMd5() {
+        try {
+            BufferedReader r = new BufferedReader(new InputStreamReader(
+                new FileInputStream(new File(webDir(), "pending.txt")), StandardCharsets.UTF_8));
+            r.readLine(); r.readLine(); String m = r.readLine(); r.close();
+            return m != null ? m.trim() : "";
+        } catch (Exception ignored) { return ""; }
+    }
     // Version of the downloaded page, or -1 if there is no usable download.
     private int downloadedVersion() {
         try {
@@ -168,6 +212,9 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
+        // Never serve a stale cached copy of the page: that is one way the
+        // previous version's UI flashed on startup before the new one.
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.setBackgroundColor(Color.parseColor("#1b1440"));
         initTts();
         webView.addJavascriptInterface(new MagicNativeBridge(), "MagicNative");
@@ -180,6 +227,13 @@ public class MainActivity extends Activity {
             }
         });
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                // Fallback if the page never calls pageReady() (old page).
+                mainHandler.postDelayed(() -> {
+                    pageReadyFlag = true;
+                    maybeLiftSplash();
+                }, 1800);
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (url.startsWith(ORIGIN)) {
@@ -206,9 +260,31 @@ public class MainActivity extends Activity {
                 return super.shouldInterceptRequest(view, request);
             }
         });
-        setContentView(webView);
+        webView.clearCache(true);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(webView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        splashView = buildSplash();
+        root.addView(splashView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        // Load the newest page we already have (downloaded > bundled)
+        // behind the splash; the child only ever sees the splash, then
+        // the finished new UI -- home page included.
         webView.loadUrl(ORIGIN + "index.html");
-        checkUpdate(false);
+        // Safety: never trap the child on the splash.
+        mainHandler.postDelayed(() -> {
+            startupCheckResolved = true;
+            maybeLiftSplash();
+        }, 12000);
+        mainHandler.postDelayed(() -> {
+            if (splashShowing && !downloadingUpdate && pendingVersion() < 0) {
+                startupCheckResolved = true;
+                pageReadyFlag = true;
+                maybeLiftSplash();
+            }
+        }, 20000);
+        startStartupUpdateFlow();
     }
 
     @Override protected void onResume() {
@@ -218,8 +294,9 @@ public class MainActivity extends Activity {
         // the foreground (throttled), instead of staying silent until the
         // process is killed.
         long now = System.currentTimeMillis();
-        if (lastCheckSuccessMs == 0 && !updateChecking && !updateDialogShowing
-                && now - lastCheckStartMs > 45000) {
+        if (!splashShowing && !updateChecking && !downloadingUpdate
+                && !updateDialogShowing && now - lastCheckStartMs > 45000) {
+            // Background: check + download silently, prompt to apply.
             checkUpdate(false);
         }
     }
@@ -301,22 +378,213 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    // ---- v37 splash + background update flow ----
+    private FrameLayout buildSplash() {
+        float d = getResources().getDisplayMetrics().density;
+        FrameLayout splash = new FrameLayout(this);
+        splash.setBackgroundColor(Color.parseColor("#a8dcff"));
+        splash.setClickable(true);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER);
+        int pad = (int) (32 * d);
+        col.setPadding(pad, pad, pad, pad);
+        TextView title = new TextView(this);
+        title.setText("🏰 魔法学院启蒙乐园");
+        title.setTextSize(34);
+        title.setTextColor(Color.parseColor("#33235e"));
+        title.setGravity(Gravity.CENTER);
+        col.addView(title);
+        splashStatus = new TextView(this);
+        splashStatus.setText("正在打开魔法学院，检查有没有新版本…");
+        splashStatus.setTextSize(18);
+        splashStatus.setTextColor(Color.parseColor("#4a3a7a"));
+        splashStatus.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = (int) (18 * d);
+        col.addView(splashStatus, lp);
+        splashBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        splashBar.setMax(100);
+        splashBar.setIndeterminate(true);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+            (int) (420 * d), LinearLayout.LayoutParams.WRAP_CONTENT);
+        bp.topMargin = (int) (16 * d);
+        bp.gravity = Gravity.CENTER_HORIZONTAL;
+        col.addView(splashBar, bp);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rp.topMargin = (int) (22 * d);
+        splashApplyBtn = new Button(this);
+        splashApplyBtn.setText("立即更新");
+        splashApplyBtn.setTextSize(20);
+        splashApplyBtn.setVisibility(View.GONE);
+        splashApplyBtn.setOnClickListener(v -> applyPendingUpdate());
+        row.addView(splashApplyBtn);
+        splashLaterBtn = new Button(this);
+        splashLaterBtn.setText("先玩现在的");
+        splashLaterBtn.setTextSize(18);
+        splashLaterBtn.setOnClickListener(v -> {
+            int pv = pendingVersion();
+            if (pv > 0) snooze(pv);
+            startupCheckResolved = true;
+            pageReadyFlag = true;
+            liftSplash();
+        });
+        row.addView(splashLaterBtn);
+        col.addView(row, rp);
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        splash.addView(col, cp);
+        return splash;
+    }
+
+    private void setSplashStatus(String text, int pct) {
+        runOnUiThread(() -> {
+            if (splashStatus != null) splashStatus.setText(text);
+            if (splashBar != null) {
+                if (pct < 0) splashBar.setIndeterminate(true);
+                else { splashBar.setIndeterminate(false); splashBar.setProgress(pct); }
+            }
+        });
+    }
+
+    private void maybeLiftSplash() {
+        if (splashShowing && pageReadyFlag && startupCheckResolved
+                && pendingVersion() < 0) {
+            liftSplash();
+        }
+    }
+
+    private void liftSplash() {
+        runOnUiThread(() -> {
+            splashShowing = false;
+            if (splashView != null) splashView.setVisibility(View.GONE);
+        });
+    }
+
+    private void showSplash(String status) {
+        runOnUiThread(() -> {
+            splashShowing = true;
+            pageReadyFlag = false;
+            if (splashView != null) splashView.setVisibility(View.VISIBLE);
+            if (splashApplyBtn != null) splashApplyBtn.setVisibility(View.GONE);
+            if (splashLaterBtn != null) splashLaterBtn.setText("先玩现在的");
+            setSplashStatus(status, -1);
+        });
+    }
+
+    // Pending update is downloaded: offer manual apply (splash buttons at
+    // startup, dialog during play). Never auto-swap mid-play.
+    private void offerApplyPending() {
+        final int pv = pendingVersion();
+        if (pv < 0) return;
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (splashShowing) {
+                setSplashStatus("新版本 v" + pv + " 已经下载好啦！点「立即更新」打开新版，"
+                    + "或者先玩现在的。", 100);
+                if (splashApplyBtn != null) splashApplyBtn.setVisibility(View.VISIBLE);
+                if (splashLaterBtn != null) splashLaterBtn.setText("稍后再说");
+            } else if (!updateDialogShowing) {
+                updateDialogShowing = true;
+                new AlertDialog.Builder(this)
+                    .setTitle("新版本下载好啦")
+                    .setMessage("魔法学院内容 v" + pv + " 已经在后台下载好，"
+                        + "现在更新吗？进度不会丢。")
+                    .setPositiveButton("立即更新", (d, w) -> {
+                        d.dismiss(); updateDialogShowing = false; applyPendingUpdate();
+                    })
+                    .setNegativeButton("稍后再说", (d, w) -> {
+                        d.dismiss(); updateDialogShowing = false; snooze(pv);
+                    })
+                    .setCancelable(true)
+                    .setOnCancelListener(d -> { updateDialogShowing = false; snooze(pv); })
+                    .show();
+            }
+        });
+    }
+
+    private void applyPendingUpdate() {
+        final int pv = pendingVersion();
+        if (pv < 0) { startupCheckResolved = true; maybeLiftSplash(); return; }
+        showSplash("正在打开新版本 v" + pv + "…");
+        new Thread(() -> {
+            String error = null;
+            try {
+                File dest = downloadedIndex();
+                if (dest.exists()) dest.delete();
+                if (!pendingIndex().renameTo(dest)) throw new Exception("保存更新文件失败");
+                File vtmp = new File(webDir(), "version.txt.tmp");
+                FileOutputStream vf = new FileOutputStream(vtmp);
+                String record = pv + "\n" + dest.length() + "\n" + pendingMd5() + "\n";
+                vf.write(record.getBytes(StandardCharsets.UTF_8));
+                vf.flush(); vf.getFD().sync(); vf.close();
+                File vdest = new File(webDir(), "version.txt");
+                if (vdest.exists()) vdest.delete();
+                if (!vtmp.renameTo(vdest)) throw new Exception("保存更新文件失败");
+                new File(webDir(), "pending.txt").delete();
+            } catch (Exception e) {
+                error = e.getMessage() != null ? e.getMessage() : "更新失败";
+            }
+            final String finalError = error;
+            runOnUiThread(() -> {
+                startupCheckResolved = true;
+                if (finalError == null) {
+                    pageReadyFlag = false;
+                    if (webView != null) {
+                        webView.clearCache(true);
+                        webView.loadUrl(ORIGIN + "index.html");
+                    }
+                    // Safety lift if pageReady never arrives.
+                    mainHandler.postDelayed(() -> {
+                        pageReadyFlag = true; maybeLiftSplash();
+                    }, 8000);
+                } else {
+                    Toast.makeText(this, "更新失败：" + finalError, Toast.LENGTH_LONG).show();
+                    pageReadyFlag = true;
+                    liftSplash();
+                }
+            });
+        }).start();
+    }
+
+    private void startStartupUpdateFlow() {
+        if (pendingVersion() > 0) {
+            // Downloaded last time, waiting for manual apply: ask on the
+            // splash instead of flashing the old home page first.
+            offerApplyPending();
+            return;
+        }
+        checkUpdate(false);
+    }
+
     // manual=true comes from the parent-zone button and always reports a
-    // result (new version / up to date / network failure with retry).
-    // Automatic checks retry with backoff when every source fails, so a
-    // cold start before Wi-Fi is ready no longer means "no prompt ever".
+    // result. Automatic checks run in the background: check, download the
+    // new version fully, then prompt to apply manually. At startup the
+    // splash stays up (with progress) until this resolves or the user
+    // taps "先玩现在的".
     private void checkUpdate(final boolean manual) {
+        if (pendingVersion() > 0) {
+            if (manual || splashShowing || !isSnoozed(pendingVersion())) {
+                offerApplyPending();
+            }
+            return;
+        }
         synchronized (this) {
-            if (updateChecking) {
+            if (updateChecking || downloadingUpdate) {
                 if (manual) runOnUiThread(() ->
-                    Toast.makeText(this, "正在检查更新…", Toast.LENGTH_SHORT).show());
+                    Toast.makeText(this, "正在后台检查/下载更新…", Toast.LENGTH_SHORT).show());
                 return;
             }
             updateChecking = true;
             lastCheckStartMs = System.currentTimeMillis();
         }
         final AlertDialog[] progress = new AlertDialog[1];
-        if (manual) {
+        if (manual && !splashShowing) {
             runOnUiThread(() -> {
                 if (isFinishing()) return;
                 progress[0] = new AlertDialog.Builder(this)
@@ -325,12 +593,15 @@ public class MainActivity extends Activity {
                     .setCancelable(false).show();
             });
         }
+        if (splashShowing) setSplashStatus("正在打开魔法学院，检查有没有新版本…", -1);
         new Thread(() -> {
             try {
                 int attempts = manual ? 1 : 4;
                 long[] backoffMs = {5000, 15000, 40000};
                 for (int attempt = 0; attempt < attempts; attempt++) {
                     if (attempt > 0) {
+                        // Splash safety timeout may already have lifted;
+                        // keep retrying quietly in the background.
                         try { Thread.sleep(backoffMs[Math.min(attempt - 1, backoffMs.length - 1)]); }
                         catch (InterruptedException e) { return; }
                         if (isFinishing()) return;
@@ -342,24 +613,28 @@ public class MainActivity extends Activity {
                         final RemoteInfo found = info;
                         runOnUiThread(() -> {
                             if (progress[0] != null) progress[0].dismiss();
-                            if (found.version > currentVersion()) {
-                                if (manual || !isSnoozed(found.version)) promptUpdate(found);
-                            } else if (manual) {
-                                showUpToDate();
-                            }
                         });
+                        if (found.version > currentVersion()) {
+                            // Background auto-download; apply stays manual.
+                            startDownload(found, manual);
+                        } else {
+                            startupCheckResolved = true;
+                            runOnUiThread(() -> {
+                                maybeLiftSplash();
+                                if (manual) showUpToDate();
+                            });
+                        }
                         return;
                     }
                     Log.w(TAG, "update check round " + (attempt + 1) + " all sources failed");
                 }
-                // Every source failed on every attempt.
                 lastCheckStartMs = System.currentTimeMillis();
-                if (manual) {
-                    runOnUiThread(() -> {
-                        if (progress[0] != null) progress[0].dismiss();
-                        showCheckFailed();
-                    });
-                }
+                startupCheckResolved = true;
+                runOnUiThread(() -> {
+                    if (progress[0] != null) progress[0].dismiss();
+                    maybeLiftSplash();
+                    if (manual) showCheckFailed();
+                });
             } finally {
                 synchronized (this) { updateChecking = false; }
                 if (manual) runOnUiThread(() -> {
@@ -393,22 +668,6 @@ public class MainActivity extends Activity {
             .setNegativeButton("先玩现在的", (d, w) -> { d.dismiss(); updateDialogShowing = false; })
             .setCancelable(true)
             .setOnCancelListener(d -> updateDialogShowing = false)
-            .show();
-    }
-
-    private void promptUpdate(RemoteInfo info) {
-        if (isFinishing() || updateDialogShowing) return;
-        updateDialogShowing = true;
-        String sizeText = info.size > 0
-            ? String.format(Locale.CHINA, "约 %.1fMB", info.size / 1048576.0) : "约 12MB";
-        new AlertDialog.Builder(this)
-            .setTitle("发现新版本")
-            .setMessage("魔法学院有新内容啦（内容 v" + info.version + "，现在是 v"
-                + currentVersion() + "）！要现在更新吗？更新" + sizeText + "，建议连 Wi-Fi。")
-            .setPositiveButton("立即更新", (d, w) -> { d.dismiss(); updateDialogShowing = false; startDownload(info); })
-            .setNegativeButton("稍后再说", (d, w) -> { d.dismiss(); updateDialogShowing = false; snooze(info.version); })
-            .setCancelable(true)
-            .setOnCancelListener(d -> { updateDialogShowing = false; snooze(info.version); })
             .show();
     }
 
@@ -470,85 +729,99 @@ public class MainActivity extends Activity {
         return lastError;
     }
 
-    private void startDownload(RemoteInfo info) {
+    // Download to pending.html in the background (progress on the splash
+    // at startup, progress dialog for manual checks, quiet toast during
+    // play), verify size/MD5, then prompt for manual apply.
+    private void startDownload(RemoteInfo info, final boolean manual) {
         final int newVersion = info.version;
         if (isFinishing()) return;
-        int pad = (int) (24 * getResources().getDisplayMetrics().density);
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(pad, pad / 2, pad, pad / 2);
-        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setMax(100);
-        bar.setProgress(0);
-        TextView label = new TextView(this);
-        label.setText("正在下载新版本… 0%");
-        label.setTextSize(16);
-        layout.addView(label);
-        layout.addView(bar);
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setTitle("正在更新魔法学院")
-            .setView(layout)
-            .setCancelable(false)
-            .create();
-        dialog.show();
-
+        synchronized (this) {
+            if (downloadingUpdate) return;
+            downloadingUpdate = true;
+        }
+        final AlertDialog[] dialog = new AlertDialog[1];
+        final ProgressBar[] bar = new ProgressBar[1];
+        final TextView[] label = new TextView[1];
+        if (!splashShowing) {
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                int pad = (int) (24 * getResources().getDisplayMetrics().density);
+                LinearLayout layout = new LinearLayout(this);
+                layout.setOrientation(LinearLayout.VERTICAL);
+                layout.setPadding(pad, pad / 2, pad, pad / 2);
+                bar[0] = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+                bar[0].setMax(100);
+                label[0] = new TextView(this);
+                label[0].setText("正在后台下载新版本 v" + newVersion + "… 0%");
+                label[0].setTextSize(16);
+                layout.addView(label[0]);
+                layout.addView(bar[0]);
+                dialog[0] = new AlertDialog.Builder(this)
+                    .setTitle("后台下载更新")
+                    .setView(layout)
+                    .setNegativeButton("后台下载，先玩", (d, w) -> d.dismiss())
+                    .setCancelable(true)
+                    .create();
+                dialog[0].show();
+            });
+        } else {
+            setSplashStatus("发现新版本 v" + newVersion + "，正在后台下载… 0%", 0);
+        }
         new Thread(() -> {
-            File tmp = new File(webDir(), "index.html.tmp");
-            String error = downloadIndex(tmp, info, (done, total) -> runOnUiThread(() -> {
+            File tmp = new File(webDir(), "pending.html.tmp");
+            String error = downloadIndex(tmp, info, (done, total) -> {
                 if (total > 0) {
                     int pct = (int) Math.min(100, done * 100 / total);
-                    bar.setIndeterminate(false);
-                    bar.setProgress(pct);
-                    label.setText(String.format(Locale.CHINA, "正在下载新版本… %d%%（%.1f / %.1f MB）",
-                        pct, done / 1048576.0, total / 1048576.0));
-                } else {
-                    bar.setIndeterminate(true);
-                    label.setText(String.format(Locale.CHINA, "正在下载新版本… 已下载 %.1f MB", done / 1048576.0));
+                    String text = String.format(Locale.CHINA,
+                        "正在后台下载新版本 v%d… %d%%（%.1f / %.1f MB）",
+                        newVersion, pct, done / 1048576.0, total / 1048576.0);
+                    if (splashShowing) setSplashStatus(text, pct);
+                    runOnUiThread(() -> {
+                        if (bar[0] != null) { bar[0].setIndeterminate(false); bar[0].setProgress(pct); }
+                        if (label[0] != null) label[0].setText(text);
+                    });
+                } else if (splashShowing) {
+                    setSplashStatus(String.format(Locale.CHINA,
+                        "正在后台下载新版本 v%d… 已下载 %.1f MB", newVersion, done / 1048576.0), -1);
                 }
-            }));
+            });
             if (error == null) {
                 try {
-                    File dest = downloadedIndex();
+                    File dest = pendingIndex();
                     if (dest.exists()) dest.delete();
                     if (!tmp.renameTo(dest)) throw new Exception("保存更新文件失败");
-                    // Record version + exact size + md5 atomically; the
-                    // size lets downloadedVersion() detect a later
-                    // truncated/corrupt copy and re-prompt.
-                    File vtmp = new File(webDir(), "version.txt.tmp");
+                    File vtmp = new File(webDir(), "pending.txt.tmp");
                     FileOutputStream vf = new FileOutputStream(vtmp);
                     String record = newVersion + "\n" + dest.length() + "\n"
                         + (info.md5 != null ? info.md5 : "") + "\n";
                     vf.write(record.getBytes(StandardCharsets.UTF_8));
                     vf.flush(); vf.getFD().sync(); vf.close();
-                    File vdest = new File(webDir(), "version.txt");
+                    File vdest = new File(webDir(), "pending.txt");
                     if (vdest.exists()) vdest.delete();
                     if (!vtmp.renameTo(vdest)) throw new Exception("保存更新文件失败");
                 } catch (Exception e) {
                     error = e.getMessage() != null ? e.getMessage() : "保存更新失败";
                 }
             }
+            synchronized (this) { downloadingUpdate = false; }
             final String finalError = error;
             runOnUiThread(() -> {
-                dialog.dismiss();
+                if (dialog[0] != null && dialog[0].isShowing()) dialog[0].dismiss();
                 if (finalError == null) {
-                    new AlertDialog.Builder(this)
-                        .setTitle("更新完成")
-                        .setMessage("魔法学院已经是最新版啦！")
-                        .setPositiveButton("开始玩", (d, w) -> {
-                            d.dismiss();
-                            if (webView != null) webView.loadUrl(ORIGIN + "index.html");
-                        })
-                        .setCancelable(false)
-                        .show();
+                    offerApplyPending();
                 } else {
-                    new AlertDialog.Builder(this)
-                        .setTitle("更新失败")
-                        .setMessage("没下载成功：" + finalError + "\n可以重试，或者先玩现在的版本。")
-                        .setPositiveButton("重试", (d, w) -> { d.dismiss(); startDownload(info); })
-                        .setNegativeButton("先玩旧版", (d, w) -> d.dismiss())
-                        .setCancelable(true)
-                        .show();
+                    startupCheckResolved = true;
+                    maybeLiftSplash();
+                    if (manual || !splashShowing) {
+                        new AlertDialog.Builder(this)
+                            .setTitle("下载更新失败")
+                            .setMessage("新版本没下载成功：" + finalError
+                                + "\n可以重试，或者先玩现在的版本。")
+                            .setPositiveButton("重试", (d, w) -> { d.dismiss(); startDownload(info, true); })
+                            .setNegativeButton("先玩现在的", (d, w) -> d.dismiss())
+                            .setCancelable(true)
+                            .show();
+                    }
                 }
             });
         }).start();
@@ -564,10 +837,15 @@ public class MainActivity extends Activity {
                 j.put("contentVersion", currentVersion());
                 j.put("bundledVersion", BUNDLED_VERSION);
                 j.put("downloadedVersion", downloadedVersion());
+                j.put("pendingVersion", pendingVersion());
                 j.put("apkVersionName", apkVersionName());
                 j.put("apkVersionCode", apkVersionCode());
                 return j.toString();
             } catch (Exception e) { return "{}"; }
+        }
+        @JavascriptInterface public void pageReady() {
+            pageReadyFlag = true;
+            runOnUiThread(() -> maybeLiftSplash());
         }
         @JavascriptInterface public void checkUpdateManual() {
             runOnUiThread(() -> checkUpdate(true));
