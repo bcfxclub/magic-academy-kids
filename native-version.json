@@ -1,8 +1,7 @@
 {
- "versionCode": 3,
- "versionName": "v1.2",
+ "versionCode": 4,
+ "versionName": "v1.3",
  "apkUrl": "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/native/magic-academy-native.apk",
- "size": 14192648,
- "md5": "f5b8cf753fe0fca5fabf8b1055a922b4",
- "notes": "原生版自动更新"
+ "size": 14196744,
+ "md5": "083369344253066467abd75c0807d8df"
 }
