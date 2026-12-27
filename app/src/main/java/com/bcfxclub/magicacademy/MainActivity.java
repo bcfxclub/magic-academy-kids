@@ -51,7 +51,7 @@ import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MagicAcademy";
-    private static final int BUNDLED_VERSION = 37;
+    private static final int BUNDLED_VERSION = 38;
     private static final int REQ_WEB_AUDIO = 1001;
     private static final int REQ_NATIVE_RECORD = 1002;
     private static final int MAX_RECORD_MS = 60000;
@@ -201,7 +201,19 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // FIRST frame must be the brand splash: put it on screen before
+        // creating the WebView / TTS (slow on MT8167), otherwise the
+        // window background (old dark blue) shows for seconds.
+        splashView = buildSplash();
+        FrameLayout earlyRoot = new FrameLayout(this);
+        earlyRoot.setBackgroundColor(Color.parseColor("#a8dcff"));
+        earlyRoot.addView(splashView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(earlyRoot);
         webView = new WebView(this);
+        // Invisible (not merely covered) until splash lifts: guarantees
+        // the old/bundled page can never flash through.
+        webView.setVisibility(View.INVISIBLE);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -215,7 +227,7 @@ public class MainActivity extends Activity {
         // Never serve a stale cached copy of the page: that is one way the
         // previous version's UI flashed on startup before the new one.
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        webView.setBackgroundColor(Color.parseColor("#1b1440"));
+        webView.setBackgroundColor(Color.parseColor("#a8dcff"));
         initTts();
         webView.addJavascriptInterface(new MagicNativeBridge(), "MagicNative");
         webView.setWebChromeClient(new WebChromeClient() {
@@ -262,9 +274,11 @@ public class MainActivity extends Activity {
         });
         webView.clearCache(true);
         FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#a8dcff"));
         root.addView(webView, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        splashView = buildSplash();
+        if (splashView.getParent() != null)
+            ((android.view.ViewGroup) splashView.getParent()).removeView(splashView);
         root.addView(splashView, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -462,6 +476,7 @@ public class MainActivity extends Activity {
     private void liftSplash() {
         runOnUiThread(() -> {
             splashShowing = false;
+            if (webView != null) webView.setVisibility(View.VISIBLE);
             if (splashView != null) splashView.setVisibility(View.GONE);
         });
     }
@@ -470,6 +485,7 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             splashShowing = true;
             pageReadyFlag = false;
+            if (webView != null) webView.setVisibility(View.INVISIBLE);
             if (splashView != null) splashView.setVisibility(View.VISIBLE);
             if (splashApplyBtn != null) splashApplyBtn.setVisibility(View.GONE);
             if (splashLaterBtn != null) splashLaterBtn.setText("先玩现在的");
