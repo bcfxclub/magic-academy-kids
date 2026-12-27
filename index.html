@@ -688,7 +688,7 @@ html.magic-lowend .treasure-glint,html.magic-lowend .window-flicker,html.magic-l
 <script>
 /* v16 补丁: 家长区版本显示 + 手动检查更新入口 */
 (function(){
-  var CONTENT_VERSION = 33;
+  var CONTENT_VERSION = 34;
   window.__magicContentVersion = CONTENT_VERSION;
   var VERSION_URLS = [
     "https://raw.githubusercontent.com/bcfxclub/magic-academy-kids/main/version.json",
@@ -2340,7 +2340,7 @@ button.pop-in>span.block{height:220px!important}
 })();
 </script>
 
-<style id="magic-v33">
+<style id="magic-v34">
 #poem100{padding:6px 14px 90px;max-width:1240px;margin:0 auto}
 #poem100 .p-tabs{display:flex;justify-content:center;margin:8px 0 14px}
 #poem100 .p-tab{border:0;cursor:pointer;font-family:inherit;font-size:24px;font-weight:800;color:#33507e;background:rgba(255,255,255,.85);border-radius:999px;padding:12px 42px;margin:0 8px;box-shadow:0 5px 0 rgba(47,127,196,.35)}
@@ -2680,7 +2680,7 @@ var POEMFULL={"咏鹅|骆宾王": {"uri": "data:audio/mpeg;base64,SUQzBAAAAAAIJU
   }
   function renderPoem(root,p){
     stopAudio(); curPoem=p; curLine=-2; root.innerHTML='';
-    var view=el('div','p-view');
+    var view=el('div','p-view'+(p.lines.length>6?' p-many':''));
     sceneEl=el('div','p-scene');
     sceneEl.innerHTML=artScene(p);
     view.appendChild(sceneEl);
@@ -2751,6 +2751,7 @@ var POEMFULL={"咏鹅|骆宾王": {"uri": "data:audio/mpeg;base64,SUQzBAAAAAAIJU
         node=node.parentElement;
         if((node.className||'').indexOf('screen-in')>=0) break;
       }
+      page.style.maxWidth='none';page.style.width='100%';page.style.paddingLeft='6px';page.style.paddingRight='6px';page.style.boxSizing='border-box';
       page.appendChild(root);
       renderList(root);
       if(window.__clipSpeak)window.__clipSpeak('古诗小岛！上册中册下册，一共一百首，点一首听朵朵念！',null);
@@ -2762,5 +2763,33 @@ var POEMFULL={"咏鹅|骆宾王": {"uri": "data:audio/mpeg;base64,SUQzBAAAAAAIJU
   mount();
 })();
 </script>
-</body>
+<style>
+/* v34 一套自适应：铺满一屏 */
+.max-w-xl{max-width:98vw!important}
+@media (min-width:700px){.max-w-xl{max-width:1240px!important;max-width:min(1240px,98vw)!important}}
+#poem100{max-width:none!important;width:100%;padding:2px 6px 8px!important;box-sizing:border-box}
+#poem100 .p-view{display:flex;flex-direction:column;height:calc(100vh - 146px);padding:10px 14px;box-sizing:border-box}
+#poem100 .p-scene{flex:1 1 auto;min-height:80px;height:auto;margin-bottom:6px}
+#poem100 .p-title{font-size:34px;line-height:1.15}
+#poem100 .p-author{font-size:18px;margin:2px 0 6px}
+#poem100 .p-line{font-size:30px;line-height:1.45;padding:1px 10px}
+#poem100 .p-many .p-line{font-size:23px;line-height:1.35}
+#poem100 .p-many .p-title{font-size:28px}
+#poem100 .p-note{font-size:17px;margin:6px 8px 2px;line-height:1.4}
+#poem100 .p-btns{margin-top:8px}
+#poem100 .p-btn{font-size:20px;padding:10px 30px}
+#poem100 .p-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:900px){#poem100 .p-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){#poem100 .p-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#poem100 .p-line{font-size:26px}#poem100 .p-title{font-size:30px}#poem100 .p-btn{font-size:17px;padding:9px 18px;margin:0 4px}}
+@media (orientation:landscape) and (max-height:560px){
+#poem100 .p-view{height:calc(100vh - 92px);padding:8px 12px}
+#poem100 .p-scene{min-height:70px}
+#poem100 .p-title{font-size:26px}#poem100 .p-author{font-size:15px;margin:0 0 2px}
+#poem100 .p-line{font-size:22px;line-height:1.3}
+#poem100 .p-many .p-line{font-size:18px;line-height:1.25}
+#poem100 .p-note{font-size:14px;margin:3px 4px 0}
+#poem100 .p-btn{font-size:16px;padding:7px 20px}
+#poem100 .p-tab{font-size:19px;padding:8px 30px}
+}
+</style></body>
 </html>
